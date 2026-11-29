@@ -469,7 +469,7 @@ footer .soc a.wa{background:#e9e9e6;color:#111;border-color:#e9e9e6;font-weight:
 .rail-item{position:relative;flex:0 0 var(--rail-width);min-width:0;border:0;background:none;padding:0;display:grid;justify-items:center;align-content:start;cursor:pointer;color:inherit;scroll-snap-align:center;transform:translateX(var(--rail-shift,0px));transition:opacity .25s var(--ease),transform .55s var(--ease)}
 .rail-item.rail-active{z-index:2}
 .rail-item:focus-visible{outline:1px solid currentColor;outline-offset:-3px;border-radius:4px}
-.rail-pivot{position:relative;width:100%;display:grid;justify-items:center;margin-top:var(--rail-drop,6px);transform-origin:50% 0;transform:rotateZ(var(--rail-sway,0deg));pointer-events:none}
+.rail-pivot{position:relative;width:100%;display:grid;justify-items:center;margin-top:calc(var(--rail-drop,6px) - 9px);transform-origin:50% 0;transform:rotateZ(var(--rail-sway,0deg));pointer-events:none}
 .rail-zoom{position:relative;width:170%;margin-inline:-35%;display:grid;justify-items:center;transform-origin:50% 0;transition:transform .55s var(--ease),filter .55s var(--ease);filter:brightness(.93)}
 .rail-active .rail-zoom{transform:scale(1.04);filter:none}
 .rail-item{--ry:60deg}.rail-item.rail-active{--ry:0deg}.rail-item.rail-active.rail-flip{--ry:180deg}
@@ -886,7 +886,7 @@ const LOOKP=[
 PRODUCTS.push(...EXTRA,...LOOKP);const ALL=PRODUCTS;
 /* PANEL: butikçi panelinden (panel/) eklenen ürünler ve model fotoğrafı, tarayıcı belleğinden (ms_panel) */
 let PANEL={products:[],model:null};try{const d=JSON.parse(localStorage.getItem('ms_panel')||'null');if(d&&Array.isArray(d.products))PANEL=d}catch(e){}
-PRODUCTS.unshift(...PANEL.products.slice().reverse().map(p=>({id:p.id,name:p.name,price:p.price,sizes:p.sizes&&p.sizes.length?p.sizes:SZ,img:p.img,back:p.back||'',isNew:true,panel:true})));
+PRODUCTS.unshift(...PANEL.products.slice().reverse().map(p=>({id:p.id,name:p.name,price:p.price,sizes:p.sizes&&p.sizes.length?p.sizes:SZ,img:p.img,back:p.back||'',info:p.desc?[p.desc]:undefined,isNew:true,panel:true})));
 const LOOKS=[
  {name:'Gece',f:'gece',items:[['gb1',[45,30],[25,42]],['gt1',[50,15.5],[45,14]],['gp1',[45,70],[50,65]],['gl1',[35,97],[40,97]]]},
  {name:'Kaşmir',f:'kasmir',items:[['c1',[78,45],[80,45]],['kz1',[60,28],[45,35]],['kpn1',[62,68],[50,65]],['ksl1',[62,96],[50,96]]]},
@@ -895,7 +895,7 @@ const LOOKS=[
  {name:'Takım',f:'takim',items:[['tb1',[30,45],[25,42]],['ts1',[50,19],[50,22.5]],['tp1',[50,72],[50,70]],['s1',[25,97],[45,96]]]},
  {name:'Trençkot',f:'trenc',items:[['tc1',[70,60],[70,55]],['tk1',[50,20],[47,21]],['tpn1',[50,85],[35,85]],['s1',[55,96],[30,96]]]}
 ];
-if(PANEL.model&&PANEL.model.img){const PIN={ust:[50,30],alt:[50,66],ayk:[45,96],aks:[62,48]};const it=(PANEL.model.items||[]).map(x=>{const q=PIN[x.cat]||PIN.ust;return [x.id,q,q]});const k=Math.min(LOOKS.length-1,Math.max(0,PANEL.model.slot|0));const old=LOOKS.splice(k,1)[0];const GEC=new URLSearchParams(location.search).get('gecis')==='1';LOOKS.unshift({name:'Butik',f:'butik',src:GEC?null:PANEL.model.img,orig:GEC?old:null,img2:PANEL.model.img,items:it});if(GEC)document.documentElement.classList.add('gecis-on')}
+/* PANEL3: panelden gelen kombin fotoğrafları ilk kombinlerin yerine geçer */{const Q3=new URLSearchParams(location.search),MS=(PANEL.models&&PANEL.models.length?PANEL.models:(PANEL.model&&PANEL.model.img?[PANEL.model]:[])).filter(m=>m&&m.img).slice(0,LOOKS.length);if(MS.length){const PIN={ust:[50,30],alt:[50,66],ayk:[45,96],aks:[62,48]},GEC=Q3.get('gecis')==='1',olds=LOOKS.splice(0,MS.length);LOOKS.unshift(...MS.map((m,i)=>({name:MS.length>1?'Butik '+(i+1):'Butik',f:'butik',src:GEC?null:m.img,orig:GEC?olds[i]:null,img2:m.img,items:(m.items||[]).map(x=>{const q=x.pos||PIN[x.cat]||PIN.ust;return [x.id,q,q]})})));if(GEC)document.documentElement.classList.add('gecis-on')}}
 let GEN='k';try{GEN=localStorage.getItem('ms_gen')==='e'?'e':'k'}catch(e){}
 const limg=L=>L.src||(L.orig?limg(L.orig):0)||`img/${L.f}-${GEN==='k'?'kadin':'erkek'}.webp`;
 const $=id=>document.getElementById(id);
@@ -1025,7 +1025,8 @@ const N=LOOKS.length,COPIES=1,RING=N*COPIES;
 const zw=$('zw'),stage=$('stage'),lookL=$('lookL');
 zw.innerHTML=Array.from({length:RING},(_,k)=>{const L=LOOKS[k%N];return `<div class="fig" data-k="${k}"><img class="fSoft" src="${esc(limg(L))}" alt="" decoding="async" draggable="false"><img class="fSharp" src="${esc(limg(L))}" alt="${esc(L.name)}" decoding="async" draggable="false"></div>`}).join('');
 const figs=[...zw.children];
-if(LOOKS[0].orig){document.body.classList.add('gecis-wait');const go=()=>{const fig=figs[0],src=LOOKS[0].img2;const ov=document.createElement('div');ov.className='pmorph';ov.innerHTML=`<img src="${src}" alt=""><i></i>`;fig.appendChild(ov);const im=ov.querySelector('img');(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{fig.classList.add('pm-go');ov.classList.add('go');setTimeout(()=>{fig.querySelectorAll(':scope>img').forEach(i=>i.src=src);LOOKS[0].src=src;LOOKS[0].orig=null;setTimeout(()=>{fig.classList.remove('pm-go');ov.remove();document.body.classList.remove('gecis-wait')},120)},1850)})};const iv=setInterval(()=>{const now=performance.now(),r=document.getElementById('kombin').getBoundingClientRect();if(now>(window.__perdeSon||0)&&(introT0>0||reduce)&&now-introT0>INTRO&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5){clearInterval(iv);setTimeout(go,1500)}},100)}
+if(LOOKS[0].orig){document.body.classList.add('gecis-wait');const go=()=>{const fig=figs[0],src=LOOKS[0].img2;const ov=document.createElement('div');ov.className='pmorph';ov.innerHTML=`<img src="${src}" alt=""><i></i>`;fig.appendChild(ov);const im=ov.querySelector('img');(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{fig.classList.add('pm-go');ov.classList.add('go');setTimeout(()=>{fig.querySelectorAll(':scope>img').forEach(i=>i.src=src);LOOKS[0].src=src;LOOKS[0].orig=null;figs.forEach((f,k)=>{const L=LOOKS[k%N];if(L.orig){f.querySelectorAll(':scope>img').forEach(i=>i.src=L.img2);L.src=L.img2;L.orig=null}});setTimeout(()=>{fig.classList.remove('pm-go');ov.remove();document.body.classList.remove('gecis-wait')},120)},1850)})};const iv=setInterval(()=>{const now=performance.now(),r=document.getElementById('kombin').getBoundingClientRect();if(now>(window.__perdeSon||0)&&(introT0>0||reduce)&&now-introT0>INTRO&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5){clearInterval(iv);setTimeout(go,1500)}},100)}
+/* PANEL3: ?kaydir=1 (ya da ms) geçişten sonra kombinleri kendiliğinden ileri kaydırır, ?kez= kaç kez */{const Q3=new URLSearchParams(location.search),kd=Q3.get('kaydir');if(kd){const n=Math.max(1,Math.min(8,+Q3.get('kez')||4)),gap=+kd>50?+kd:1300;const iv=setInterval(()=>{const now=performance.now(),r=document.getElementById('kombin').getBoundingClientRect();if(!document.body.classList.contains('gecis-wait')&&now>(window.__perdeSon||0)&&(introT0>0||reduce)&&now-introT0>INTRO&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5){clearInterval(iv);let c=0;const step=()=>{if(c++>=n)return;goLook(1);setTimeout(step,gap)};setTimeout(step,1500)}},100)}}
 const ring=Spring();
 let introT0=-1e9;const INTRO=2200;
 function playIntro(){if(reduce)return;introT0=performance.now();ring.x=-2.2;ring.v=0;ring.t=0;lookIdx=-1;document.body.classList.remove('in');void document.body.offsetWidth;document.body.classList.add('in')}
