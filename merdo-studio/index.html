@@ -478,6 +478,9 @@ footer .soc a.wa{background:#e9e9e6;color:#111;border-color:#e9e9e6;font-weight:
 .rail-garment{position:relative;width:100%;height:clamp(86px,44vh,500px);margin-top:-8px}
 .rail-s{position:absolute;left:0;right:0;top:calc(var(--k)*8.3333%);height:calc(8.3333% + 2px);overflow:hidden;transform-origin:50% 0;pointer-events:none}.rail-si{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--ry));transition:transform .62s var(--ease);}.rail-flip .rail-si{transition-duration:.95s}
 .rail-face{position:absolute;left:0;width:100%;top:calc(var(--k)*(2px - 100%));height:calc(1200% - 24px);object-fit:contain;object-position:center top;backface-visibility:hidden;pointer-events:none}
+.rail-new .rail-pivot{translate:0 -120vh}.rail-new.rail-drop .rail-pivot{animation:railDrop 1.5s cubic-bezier(.3,1.35,.5,1) both}
+@keyframes railDrop{0%{translate:0 -120vh;rotate:-9deg}58%{translate:0 12px;rotate:5deg}78%{translate:0 -4px;rotate:-2.5deg}90%{rotate:1deg}100%{translate:0 0;rotate:0deg}}
+@media (prefers-reduced-motion:reduce){.rail-new .rail-pivot{translate:none}}
 .rail-back{transform:rotateY(180deg)}.rail-back:not([src]){display:none}
 
 .rail-tag{position:absolute;z-index:3;top:30px;left:50%;margin-left:4px;padding:2px 5px;background:#fff;color:#0A0A0A;border:1px solid #d9d9d7;border-radius:4px;font-size:clamp(9px,1vw,12px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -879,6 +882,9 @@ const LOOKP=[
  {id:'tc1',name:'Bej Trençkot',price:11900,sizes:SZ},{id:'tk1',name:'Lacivert Merinos Triko',price:3600,sizes:SZ},{id:'tpn1',name:'Antrasit Kumaş Pantolon',price:4200,sizes:PT}
 ].map(p=>({...p,img:`img/k-${p.id}.webp`,isNew:true,tmp:true}));
 PRODUCTS.push(...EXTRA,...LOOKP);const ALL=PRODUCTS;
+/* PANEL: butikçi panelinden (panel/) eklenen ürünler ve model fotoğrafı, tarayıcı belleğinden (ms_panel) */
+let PANEL={products:[],model:null};try{const d=JSON.parse(localStorage.getItem('ms_panel')||'null');if(d&&Array.isArray(d.products))PANEL=d}catch(e){}
+PRODUCTS.unshift(...PANEL.products.slice().reverse().map(p=>({id:p.id,name:p.name,price:p.price,sizes:p.sizes&&p.sizes.length?p.sizes:SZ,img:p.img,back:p.back||'',isNew:true,panel:true})));
 const LOOKS=[
  {name:'Gece',f:'gece',items:[['gb1',[45,30],[25,42]],['gt1',[50,15.5],[45,14]],['gp1',[45,70],[50,65]],['gl1',[35,97],[40,97]]]},
  {name:'Kaşmir',f:'kasmir',items:[['c1',[78,45],[80,45]],['kz1',[60,28],[45,35]],['kpn1',[62,68],[50,65]],['ksl1',[62,96],[50,96]]]},
@@ -887,8 +893,9 @@ const LOOKS=[
  {name:'Takım',f:'takim',items:[['tb1',[30,45],[25,42]],['ts1',[50,19],[50,22.5]],['tp1',[50,72],[50,70]],['s1',[25,97],[45,96]]]},
  {name:'Trençkot',f:'trenc',items:[['tc1',[70,60],[70,55]],['tk1',[50,20],[47,21]],['tpn1',[50,85],[35,85]],['s1',[55,96],[30,96]]]}
 ];
+if(PANEL.model&&PANEL.model.img){const PIN={ust:[50,30],alt:[50,66],ayk:[45,96],aks:[62,48]};const it=(PANEL.model.items||[]).map(x=>{const q=PIN[x.cat]||PIN.ust;return [x.id,q,q]});const k=Math.min(LOOKS.length-1,Math.max(0,PANEL.model.slot|0));LOOKS.splice(k,1);LOOKS.unshift({name:'Butik',f:'butik',src:PANEL.model.img,items:it})}
 let GEN='k';try{GEN=localStorage.getItem('ms_gen')==='e'?'e':'k'}catch(e){}
-const limg=L=>`img/${L.f}-${GEN==='k'?'kadin':'erkek'}.webp`;
+const limg=L=>L.src||`img/${L.f}-${GEN==='k'?'kadin':'erkek'}.webp`;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tl=n=>n.toLocaleString('tr-TR')+' ₺';
@@ -1138,7 +1145,8 @@ let dIdx=0,dSize=null;
 $('strip').innerHTML=ALL.map(p=>`<button type="button"${p.tmp?' hidden':''} aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt=""></button>`).join('');
 /* Arka fotoğrafı olan ürünlerin id'leri: img/<id>-arka.webp. Boşken arka yüz hiçbir yerde gösterilmez. */
 const RAIL_BACKS=new Set(["h2","c1","bm1","ts1","tr1","gh1","lj1","pf1","sw1","sh1"]);
-function setSide(b){const p=ALL[dIdx];if(b&&!(p&&RAIL_BACKS.has(p.id)))b=false;if(p&&RAIL_BACKS.has(p.id)&&!$('dImg').classList.contains('pho'))b!==$('dImg').classList.contains('back')&&setTimeout(()=>{$('dImgI').src=b?`img/${p.id}-arka.webp`:p.img},300);$('dImg').classList.toggle('back',b);[...$('dSide').children].forEach(x=>x.setAttribute('aria-pressed',(x.dataset.s==='arka')===b))}
+PANEL.products.forEach(p=>{if(p.back)RAIL_BACKS.add(p.id)});const backSrc=p=>p.back||`img/${p.id}-arka.webp`;
+function setSide(b){const p=ALL[dIdx];if(b&&!(p&&RAIL_BACKS.has(p.id)))b=false;if(p&&RAIL_BACKS.has(p.id)&&!$('dImg').classList.contains('pho'))b!==$('dImg').classList.contains('back')&&setTimeout(()=>{$('dImgI').src=b?backSrc(p):p.img},300);$('dImg').classList.toggle('back',b);[...$('dSide').children].forEach(x=>x.setAttribute('aria-pressed',(x.dataset.s==='arka')===b))}
 $('dSide').onclick=e=>{const b=e.target.closest('button');if(b)setSide(b.dataset.s==='arka')};
 const VAR={h2:[,'siyah'],ts1:[,'beyaz','gri'],tr1:[,'gri'],sw1:[,'siyah','krem'],gh1:[,'kum'],ch1:[,'haki'],jg1:[,'gri'],sh1:[,'mavi'],pf1:[,'siyah'],br1:[,'gri','kum']};
 const vimg=(p,k)=>k&&VAR[p.id]&&VAR[p.id][k]?`img/${p.id}-${VAR[p.id][k]}.webp`:p.img;
@@ -1248,6 +1256,7 @@ const OLD={p1:3490,s4:4690,ts1:1890,jn1:3390};
 const FILTERS=[['all','Tümü'],['yeni','Yeni Gelenler'],['ust','Üst Giyim'],['alt','Alt Giyim'],['ayk','Ayakkabı'],['aks','Aksesuar'],['ind','İndirim'],['fav','Favoriler']];
 const favs=new Set();let fl='all',srt='on',homeY=0;
 const COL={gb1:['#1c1c1c'],gt1:['#1c1c1c','#efe6d2'],gp1:['#1c1c1c'],gl1:['#1c1c1c'],kz1:['#efe6d2'],kpn1:['#efe6d2'],ksl1:['#cdb89b'],db1:['#4a3328','#1c1c1c'],bt2:['#ffffff','#1c1c1c'],kg1:['#ffffff'],kk1:['#6b4a32'],kl1:['#6b4a32'],tb1:['#9a9a98'],tp1:['#9a9a98'],tc1:['#cdb089'],tk1:['#1f2a44'],tpn1:['#3a3a3c'],h2:['#cdb89b','#2b2b2b'],p1:['#1c1c1c','#5a5a4a'],s1:['#f2f2ee'],s3:['#1c1c1c','#f2f2ee'],c1:['#b9895a','#3a3a3a'],bm1:['#4a4f38','#1c1c1c'],cb1:['#1c1c1c','#6b4a32'],bt1:['#1c1c1c'],ts1:['#1c1c1c','#f2f2ee','#8a8a86'],jn1:['#a9c0d6','#2d3b55'],s4:['#1c1c1c'],ch1:['#cdb89b','#3d4a3a'],tr1:['#efe6d2','#8a8a86'],pn1:['#8a8a86','#1c1c1c'],gh1:['#9a9a98','#cdb89b'],jg1:['#1c1c1c','#8a8a86'],lj1:['#1c1c1c','#5b3a2a'],pf1:['#1f2a44','#1c1c1c'],sw1:['#9a9a98','#1c1c1c','#efe6d2'],sh1:['#ffffff','#bcd0e6'],ij1:['#1f2a44','#1c1c1c'],kp1:['#cdb89b','#8a8a86'],lf1:['#5b3a2a','#1c1c1c'],tt1:['#e2d6c0','#1c1c1c'],br1:['#1c1c1c','#8a8a86','#cdb89b'],cp1:['#cdb89b','#1c1c1c'],bl1:['#1c1c1c','#5b3a2a'],sc1:['#8a8a86','#cdb89b']};
+PANEL.products.forEach(p=>{CATOF[p.id]=p.cat||'ust';if(p.colors&&p.colors.length)COL[p.id]=p.colors});
 const vt=f=>{if(!reduce&&document.startViewTransition)document.startViewTransition(f);else f()};
 function enterList(){vt(()=>{if(!document.body.classList.contains('list')){homeY=scrollY;document.body.classList.add('list')}scrollTo(0,0)})}
 function exitList(then){if(!document.body.classList.contains('list')){then&&then();return}vt(()=>{document.body.classList.remove('list');tick.k='';scrollTo(0,homeY);then&&then()})}
@@ -1370,8 +1379,9 @@ placePanel();
   const tops = ALL.filter(product => !product.tmp && CATOF[product.id] === 'ust');
   const bottoms = ALL.filter(product => !product.tmp && CATOF[product.id] === 'alt');
   const products = [
-    ...tops.filter(product => priority.test(product.name)),
-    ...tops.filter(product => !priority.test(product.name)),
+    ...tops.filter(product => product.panel),
+    ...tops.filter(product => !product.panel && priority.test(product.name)),
+    ...tops.filter(product => !product.panel && !priority.test(product.name)),
 
   ];
   const hanger = '<svg class="rail-hanger" viewBox="0 0 84 48" aria-hidden="true"><path d="M36 9a6 6 0 1 1 8 5q-2 1-2 5v4L6 42q-3 2 1 3h70q4-1 1-3L42 23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1385,6 +1395,10 @@ placePanel();
       <span class="rail-name" aria-hidden="true">${esc(product.name)}</span>
     </button>`).join('');
   const cards = [...track.children];
+  { /* PANEL: ?yeni=<id> ile gelen ürün raya yukarıdan düşer */
+    const nid = new URLSearchParams(location.search).get('yeni'), ni = products.findIndex(p => p.id === nid);
+    if (ni >= 0) { const c = cards[ni]; c.classList.add('rail-new'); const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setTimeout(() => { c.classList.add('rail-drop'); setTimeout(() => toast('Yeni ürün askıda', products[ni].name + ', ' + tl(products[ni].price), products[ni].img), 1500); }, 350); } }, { threshold: .35 }); io.observe(c); }
+  }
 
   const loadedFronts = new Set();
   const requestedBacks = new Set();
@@ -1398,7 +1412,7 @@ placePanel();
     requestedBacks.add(index);
     const product = products[index];
     if (!RAIL_BACKS.has(product.id)) return; /* arka fotoğrafı olan ürün id'leri RAIL_BACKS'e eklenir: img/<id>-arka.webp */
-    cards[index].querySelectorAll('.rail-back').forEach(back => { back.src = `img/${encodeURIComponent(product.id)}-arka.webp`; });
+    cards[index].querySelectorAll('.rail-back').forEach(back => { back.src = product.back || `img/${encodeURIComponent(product.id)}-arka.webp`; });
   }
   const stripEls = cards.map(card => [...card.querySelectorAll('.rail-s')]);
   let garmentH = 0;
