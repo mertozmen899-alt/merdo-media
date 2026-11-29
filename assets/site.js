@@ -257,6 +257,14 @@
   const guide = $('#guide');
   let openChat = () => {}, chatOpen = false;
   if (guide) {
+    let ly = window.scrollY, tk = 0;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (Math.abs(y - ly) < 8) return;
+      guide.classList.toggle('tuck', y > ly && y > 200);
+      ly = y; clearTimeout(tk);
+      tk = setTimeout(() => guide.classList.remove('tuck'), 2500);
+    }, { passive: true });
     const gBtn = $('#guideBtn');
     const C = T.chat, cwBody = $('#cwBody'), cwIn = $('#cwIn'), cwInput = $('#cwInput'), cwErr = $('#cwErr');
     const AV = `<span class="mav">${SVG}</span>`;
