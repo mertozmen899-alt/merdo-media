@@ -222,6 +222,16 @@
   }
 
   (() => {
+    const links = $$('.nav a[href^="#"]').filter(a => a.hash.length > 1 && document.getElementById(a.hash.slice(1)));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    }), { rootMargin: '-45% 0px -50% 0px' });
+    links.forEach(a => io.observe(document.getElementById(a.hash.slice(1))));
+  })();
+
+  (() => {
     const openRow = h => { const d = h && h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1))); if (d && d.tagName === 'DETAILS') d.open = true; };
     $$('a[href^="#d-"]').forEach(a => a.addEventListener('click', () => openRow(a.hash)));
     addEventListener('hashchange', () => openRow(location.hash));
