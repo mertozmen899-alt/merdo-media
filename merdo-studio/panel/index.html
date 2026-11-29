@@ -556,7 +556,7 @@ function askFile(fn){pickTarget=fn;$('fileIn').click()}
 const DEMO_P=[{f:'aski',name:'Ekru Bouclé Ceket',price:'4890',desc:'Altın düğmeli, kısa kesim bouclé ceket. Saten astarlı.',sizes:['XS'],color:'Ekru'},
   {f:'urun2-aski',name:'Bordo Kaşmir Kazak',price:'3690',desc:'Yumuşak kaşmir karışımı, bisiklet yaka, rahat kalıp.',sizes:['XL'],color:'Bordo'}];
 /* kombin fotoğrafları: P0/P1 = panelden eklenen 1. ve 2. ürün; konumlar fotoğraf üzerindeki nokta (% x, % y) */
-const DEMO_M={'uzerinde-boy':[['P0',[50,30]],['gp1',[50,66]],['s1',[45,93]]],'kombin-2':[['P1',[50,33]],['kpn1',[50,65]],['lf1',[50,92]]],'kombin-3':[['c1',[64,58]],['bt2',[49,33]],['ij1',[47,68]],['s1',[49,91]]],'kombin-4':[['lj1',[63,44]],['gt1',[49,27]],['tp1',[48,66]],['bt1',[48,93]]],'kombin-5':[['sh1',[49,40]],['jn1',[49,68]],['ksl1',[49,91]]]};
+const DEMO_M={'uzerinde-boy':[['P0',[50,30]],['gp1',[50,66]],['s1',[45,93]]],'kombin-2':[['P1',[50,33]],['kpn1',[50,65]],['lf1',[50,92]]],'kombin-3':[['c1',[20,22]],['bt2',[52,38]],['ij1',[44,64]],['s1',[48,91]]],'kombin-4':[['lj1',[20,23]],['gt1',[51,38]],['tp1',[45,64]],['bt1',[46,93]]],'kombin-5':[['sh1',[49,40]],['jn1',[49,68]],['ksl1',[49,91]]]};
 const DEMO_MK=Object.keys(DEMO_M);
 const CATALOG={};[...SITE.map(p=>({...p,cat:'ust'})),...OTHER,
   ...[['kpn1','Krem Yün Pantolon',5200,'k-kpn1','alt'],['bt2','Beyaz Kalın Tişört',1690,'k-bt2','ust'],['gt1','Siyah Balıkçı Triko',3900,'k-gt1','ust'],['tp1','Gri Çizgili Pantolon',4900,'k-tp1','alt'],['bt1','Siyah Deri Bot',5890,'urun-bot','ayk'],['jn1','Açık Mavi Bol Jean',2890,'urun-jean','alt'],['ksl1','Bej Süet Loafer',6400,'k-ksl1','ayk']].map(([id,name,price,f,cat])=>({id,name,price,img:IMG(f),cat}))].forEach(p=>CATALOG[p.id]=p);
@@ -645,7 +645,7 @@ $('publishM').onclick=async()=>{const b=$('publishM');b.innerHTML='<i class="spi
   const prev=S.models;S.models=M.list.filter(m=>m.sel.size).map(m=>({img:m.img,items:[...m.sel].map(([id,pos])=>({id,cat:(prodOf(id)||{}).cat||'ust',pos:pos||null}))}));S.model=null;
   const okSave=save();await wait(1000);b.textContent='Yayınla';b.style.pointerEvents='';if(!okSave){S.models=prev;return}
   const n=S.models.length,imgs=S.models.slice(0,5);
-  $('doneM').innerHTML=`<div class="fan">${imgs.map((m,i)=>{const o=i-(imgs.length-1)/2;return `<img src="${m.img}" alt="" style="transform:translateX(calc(-50% + ${o*58}px)) rotate(${o*5}deg);z-index:${10-Math.abs(Math.round(o))};animation-delay:${.15+i*.08}s">`}).join('')}</div><span class="check">${OK}</span><h4>Yayınlandı</h4><p>Kombinler bölümünde ilk ${n} kombin artık senin fotoğrafların.</p>`;
+  $('doneM').innerHTML=`<div class="fan">${imgs.map((m,i)=>{const o=i-(imgs.length-1)/2;return `<img src="${m.img}" alt="" style="left:${(i+.5)/imgs.length*100}%;transform:translateX(-50%);z-index:${10-Math.abs(Math.round(o))};animation-delay:${.15+i*.08}s">`}).join('')}</div><span class="check">${OK}</span><h4>Yayınlandı</h4><p>Kombinler bölümünde ilk ${n} kombin artık senin fotoğrafların.</p>`;
   setPane('shModel',2);$('modelTitle').textContent='';renderHome();toast('Kombin fotoğrafları yayınlandı',`${n} fotoğraf, Kombinler bölümünde`)};
 $('openModel').onclick=()=>{resetModel();showSheet('shModel')};
 
