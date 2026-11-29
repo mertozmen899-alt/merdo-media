@@ -588,3 +588,12 @@ a.work:hover .go{background:var(--pink);border-color:var(--pink);color:var(--bla
 @media (max-width:920px){.hero-stage{margin-block:0 -56px}.strip{padding-top:34px}}
 .hcard small{font-size:10px;letter-spacing:.1em;line-height:1.6}
 .rehber .lead,.rehber .sub,.doc .lead,.doc .sub,.rehber .list-note,.rehber .p-note{font-size:16px;line-height:1.88;letter-spacing:0;text-transform:none}
+
+/* audit 2 fixes */
+:root{--edge:#555}
+.svc details,.work,.work-img,.steps,.ptable,.term,.term-bar,.hcard,.w-client .work-img.logo,.ptable thead th,.svc-art{border-color:var(--edge)}
+.svc details[open],.svc details:hover,a.work:hover{border-color:var(--white)}
+.hdr{box-shadow:none}
+.hdr::before{content:"";position:absolute;left:-12px;right:-12px;top:-12px;height:12px;background:var(--black)}
+.hphone::before{display:none}
+@media (max-width:600px){.ftr-grid{grid-template-columns:minmax(0,1fr);gap:34px}}
