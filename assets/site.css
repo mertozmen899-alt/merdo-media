@@ -597,3 +597,7 @@ a.work:hover .go{background:var(--pink);border-color:var(--pink);color:var(--bla
 .hdr::before{content:"";position:absolute;left:-12px;right:-12px;top:-12px;height:12px;background:var(--black)}
 .hphone::before{display:none}
 @media (max-width:600px){.ftr-grid{grid-template-columns:minmax(0,1fr);gap:34px}}
+
+/* filled areas: black with a thin edge (owner's choice) */
+:root{--carbon:#000}
+.tip,.ftr,.hdr,.cw-body .msg.b,.doc code{border:1px solid var(--edge)}
