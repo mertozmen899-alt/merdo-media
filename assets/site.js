@@ -225,8 +225,9 @@
     const links = $$('.nav a[href^="#"]').filter(a => a.hash.length > 1 && document.getElementById(a.hash.slice(1)));
     if (!links.length || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      links.forEach(a => a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+      const own = links.find(a => a.hash === '#' + e.target.id);
+      if (!e.isIntersecting) { if (own) own.removeAttribute('aria-current'); return; }
+      links.forEach(a => a === own ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
     }), { rootMargin: '-45% 0px -50% 0px' });
     links.forEach(a => io.observe(document.getElementById(a.hash.slice(1))));
   })();
