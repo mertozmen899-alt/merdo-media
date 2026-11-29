@@ -470,16 +470,16 @@ footer .soc a.wa{background:#e9e9e6;color:#111;border-color:#e9e9e6;font-weight:
 .rail-item.rail-active{z-index:2}
 .rail-item:focus-visible{outline:1px solid currentColor;outline-offset:-3px;border-radius:4px}
 .rail-pivot{position:relative;width:100%;display:grid;justify-items:center;margin-top:var(--rail-drop,6px);transform-origin:50% 0;transform:rotateZ(var(--rail-sway,0deg));pointer-events:none}
-.rail-zoom{position:relative;width:170%;margin-inline:-35%;display:grid;justify-items:center;transform-origin:50% 0;transform:perspective(2600px) rotateY(68deg);transition:transform .55s var(--ease),filter .55s var(--ease);filter:brightness(.93)}
-.rail-active .rail-zoom{transform:perspective(2600px) rotateY(0deg) scale(1.04);filter:none}
-.rail-active.rail-flip .rail-zoom{transform:perspective(2600px) rotateY(180deg) scale(1.04);transition-duration:.9s}
-.rail-swapped .rail-face{transform:scaleX(-1)}
+.rail-zoom{position:relative;width:170%;margin-inline:-35%;display:grid;justify-items:center;transform-origin:50% 0;transition:transform .55s var(--ease),filter .55s var(--ease);filter:brightness(.93)}
+.rail-active .rail-zoom{transform:scale(1.04);filter:none}
+.rail-item{--ry:60deg}.rail-item.rail-active{--ry:0deg}.rail-item.rail-active.rail-flip{--ry:180deg}
+.rail-hanger{transform:rotateY(var(--ry));transition:transform .55s var(--ease)}
 .rail-hanger{width:32%;height:48px;overflow:visible;color:#555557}
-.rail-garment{position:relative;width:100%;height:clamp(86px,44vh,500px);margin-top:-8px;perspective:850px}
-.rail-turn{position:absolute;inset:0}
-.rail-face{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center top;backface-visibility:hidden;pointer-events:none}
-.rail-back{display:none}
-.rail-back.rail-fallback{transform:rotateY(180deg) scaleX(-1);filter:brightness(.85)}
+.rail-garment{position:relative;width:100%;height:clamp(86px,44vh,500px);margin-top:-8px}
+.rail-s{position:absolute;left:0;right:0;top:calc(var(--k)*8.3333%);height:8.5%;overflow:hidden;transform-origin:50% 0;pointer-events:none}.rail-si{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--ry));transition:transform .62s var(--ease);}.rail-flip .rail-si{transition-duration:.95s}
+.rail-face{position:absolute;left:0;width:100%;top:calc(var(--k)*-98.039%);height:1176.47%;object-fit:contain;object-position:center top;backface-visibility:hidden;pointer-events:none}
+.rail-back{transform:rotateY(180deg)}.rail-back:not([src]){display:none}
+
 .rail-tag{position:absolute;z-index:3;top:30px;left:50%;margin-left:4px;padding:2px 5px;background:#fff;color:#0A0A0A;border:1px solid #d9d9d7;border-radius:4px;font-size:clamp(9px,1vw,12px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rail-tag::before{content:"";position:absolute;bottom:100%;right:50%;height:21px;width:1px;background:#767674;transform:rotate(-20deg);transform-origin:bottom}
 .rail-name{display:none;place-items:center;min-height:44px;padding:10px 5px 0;font-size:12px;line-height:1.2;opacity:0;transition:opacity .25s var(--ease)}
@@ -517,8 +517,7 @@ footer .soc a.wa{background:#e9e9e6;color:#111;border-color:#e9e9e6;font-weight:
   .rail-tag{top:22px}
 }
 @media(prefers-reduced-motion:reduce){
-  .rail-pivot{transform:none}.rail-zoom,.rail-item{transition:none}
-  .rail-back{visibility:hidden}
+  .rail-pivot{transform:none}.rail-zoom,.rail-item,.rail-si,.rail-hanger{transition:none}
 }
 
 /* v34: reel hareketleri */
@@ -601,8 +600,8 @@ body.hd header{animation:none}
  .heroC{max-width:none;padding-bottom:28px}.hero h1{font-size:clamp(50px,15.5vw,84px)}.heroP{margin-top:14px}.heroB{margin-top:20px}.heroB button{flex:1 1 0;padding:0 12px;min-height:48px;white-space:nowrap}.heroD{display:none}}
 @media(max-height:560px) and (min-width:901px){.hero{min-height:0;height:calc(100svh - 100px)}.hero h1{font-size:clamp(40px,13vh,84px)}.heroK{margin-bottom:10px}.heroP{margin-top:10px}.heroB{margin-top:14px}.heroC{padding-bottom:22px}.heroD{bottom:22px;height:56px}.heroB button{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.heroM video,.heroK span,.heroP span,.hero h1 i,.heroB,.heroD,.heroD i{animation:none;transform:none}}
-.rail-item:not(.rail-active) .rail-zoom{transform:perspective(2600px) rotateY(60deg)}
-@media(max-width:900px){.rail-track{--rail-count:3.1}.rail-item:not(.rail-active) .rail-zoom{transform:perspective(2600px) rotateY(44deg) scale(.94)}.rail-tag{transition:opacity .25s var(--ease)}.rail-item:not(.rail-active) .rail-tag{opacity:0}}
+
+@media(max-width:900px){.rail-track{--rail-count:3.1}.rail-item{--ry:44deg}.rail-item:not(.rail-active) .rail-zoom{transform:scale(.94)}.rail-tag{transition:opacity .25s var(--ease)}.rail-item:not(.rail-active) .rail-tag{opacity:0}}
 .cAlso{margin-top:12px}
 .cAlso p{margin:0 0 8px;font-size:11px;letter-spacing:.14em;color:var(--soft)}
 .cAlsoL{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding-bottom:2px}
@@ -1376,14 +1375,12 @@ placePanel();
 
   ];
   const hanger = '<svg class="rail-hanger" viewBox="0 0 84 48" aria-hidden="true"><path d="M36 9a6 6 0 1 1 8 5q-2 1-2 5v4L6 42q-3 2 1 3h70q4-1 1-3L42 23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const RS = 12, strips = Array.from({length:RS}, (_, k) => `<span class="rail-s" style="--k:${k}"><span class="rail-si"><img class="rail-face rail-front" alt="" decoding="async" draggable="false"><img class="rail-face rail-back" alt="" decoding="async" draggable="false"></span></span>`).join('');
   track.innerHTML = products.map(product => `
     <button class="rail-item" type="button" aria-label="${esc(product.name)}, ${tl(product.price)}">
       <span class="rail-pivot" aria-hidden="true"><span class="rail-zoom">
         ${hanger}
-        <span class="rail-garment"><span class="rail-turn">
-          <img class="rail-face rail-front" alt="" decoding="async" draggable="false">
-          <img class="rail-face rail-back rail-fallback" alt="" decoding="async" draggable="false">
-        </span></span>
+        <span class="rail-garment">${strips}</span>
       </span><span class="rail-tag">${tl(product.price)}</span></span>
       <span class="rail-name" aria-hidden="true">${esc(product.name)}</span>
     </button>`).join('');
@@ -1394,24 +1391,18 @@ placePanel();
   function loadFront(index) {
     if (loadedFronts.has(index)) return;
     loadedFronts.add(index);
-    const front = cards[index].querySelector('.rail-front');
-    front.src = products[index].img;
+    cards[index].querySelectorAll('.rail-front').forEach(front => { front.src = products[index].img; });
   }
   function loadBack(index) {
     if (requestedBacks.has(index)) return;
     requestedBacks.add(index);
     const product = products[index];
-    const back = cards[index].querySelector('.rail-back');
-    back.src = product.img;
     if (!RAIL_BACKS.has(product.id)) return; /* arka fotoğrafı olan ürün id'leri RAIL_BACKS'e eklenir: img/<id>-arka.webp */
-    const rear = new Image();
-    rear.decoding = 'async';
-    rear.onload = () => {
-      back.src = rear.src;
-      back.classList.remove('rail-fallback');
-    };
-    rear.src = `img/${encodeURIComponent(product.id)}-arka.webp`;
+    cards[index].querySelectorAll('.rail-back').forEach(back => { back.src = `img/${encodeURIComponent(product.id)}-arka.webp`; });
   }
+  const stripEls = cards.map(card => [...card.querySelectorAll('.rail-s')]);
+  let garmentH = 0;
+  addEventListener('resize', () => { garmentH = 0; });
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const maxOffset = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
@@ -1425,7 +1416,7 @@ placePanel();
   let sway = 0, springSpeed = 0, smoothedSpeed = 0;
   let gesture = null, suppressClick = false, hoverIndex = -1, flipTimer = 0;
   const angles = cards.map(() => 0);
-  const PH = cards.map((_, i) => ({p:0, v:0, a:0, av:0, o:0, m:.75 + ((i * 37) % 11) / 18, f:.8 + ((i * 53) % 9) / 20}));
+  const PH = cards.map((_, i) => ({p:0, v:0, a:0, av:0, o:0, m:.75 + ((i * 37) % 11) / 18, f:.8 + ((i * 53) % 9) / 20, hs:[], bt:0, bz:true}));
   let previousRaw = 0;
   let inView = !('IntersectionObserver' in window);
 
@@ -1495,7 +1486,21 @@ placePanel();
         h.a = calm ? 0 : clamp(h.a + h.av * elapsed, -8, 8);
         if (calm) h.p = 0;
         if (Math.abs(veff) + Math.abs(h.av) > .04 || Math.abs(h.a - target) > .08) animating = true; else { h.a = target; h.av = 0; }
-        cards[i].style.setProperty('--rail-sway', `${h.a.toFixed(2)}deg`);
+        cards[i].style.setProperty('--rail-sway', `${(h.a * .35).toFixed(2)}deg`);
+        {
+          if (!garmentH) garmentH = cards[0].querySelector('.rail-garment').offsetHeight || 300;
+          const hs = h.hs; hs.push(now, h.a); while (hs.length > 2 && hs[0] < now - 520) hs.splice(0, 2);
+          if (Math.abs(h.a) > .03) h.bt = now;
+          const live = now - h.bt < 480;
+          if (live) animating = true;
+          if (live || !h.bz) {
+            const at = d => { const t = now - d * 300; let j = hs.length - 2; while (j > 0 && hs[j] > t) j -= 2; return hs[j + 1]; };
+            const X = d => live ? -garmentH * Math.pow(d, 1.25) * Math.tan((at(d) * .8 + (at(d * .5) - h.a) * .5) * Math.PI / 180) : 0;
+            const sh = garmentH / RS; let x0 = 0;
+            stripEls[i].forEach((el, k) => { const x1 = X((k + 1) / RS); el.style.transform = live ? `translateX(${x0.toFixed(2)}px) skewX(${(Math.atan((x1 - x0) / sh) * 180 / Math.PI).toFixed(2)}deg)` : ''; x0 = x1; });
+            h.bz = !live;
+          }
+        }
         cards[i].style.setProperty('--rail-shift', `${h.p.toFixed(1)}px`);
       });
     }
@@ -1508,12 +1513,12 @@ placePanel();
         card.classList.toggle('rail-active', index === active);
       });
       clearTimeout(flipTimer);
-      cards.forEach((card, index) => { if (card.classList.contains('rail-flip')) { card.classList.remove('rail-flip', 'rail-swapped'); card.querySelector('.rail-front').src = products[index].img; } });
+      cards.forEach(card => card.classList.remove('rail-flip'));
+      if (active >= 0) loadBack(active);
       if (active >= 0 && !reducedMotion.matches && RAIL_BACKS.has(products[active].id)) flipTimer = setTimeout(() => {
-        const card = cards[active], product = products[active];
-        card.classList.add('rail-flip');
-        setTimeout(() => { if (card.classList.contains('rail-flip')) { card.classList.add('rail-swapped'); card.querySelector('.rail-front').src = `img/${product.id}-arka.webp`; } }, 330);
-        captionPrice.textContent = tl(product.price) + ' · arkadan görünüm';
+        if (currentIndex !== active) return;
+        cards[active].classList.add('rail-flip');
+        captionPrice.textContent = tl(products[active].price) + ' · arkadan görünüm';
       }, 1100);
       if (active < 0) {
         captionName.innerHTML = '<span class="rail-hint">Bir parçanın üstüne gel · yakından bakmak için tıkla</span>';
