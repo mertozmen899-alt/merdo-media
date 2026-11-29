@@ -209,8 +209,9 @@ img{display:block;max-width:100%}
 .mc{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 4px;border-radius:10px;border:1px solid var(--line);background:var(--white);font-size:12.5px;transition:background .2s,color .2s,border-color .2s}
 .mc img{width:24px;height:24px;object-fit:contain;border-radius:6px;background:#f1f1f2}
 .mc[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.fan{position:relative;width:100%;height:330px;border-radius:22px;background:linear-gradient(#efe9e1,#e3d9cc);overflow:hidden}
+.fan{position:relative;width:100%;height:clamp(240px,calc(100svh - 560px),330px);border-radius:22px;background:linear-gradient(#efe9e1,#e3d9cc);overflow:hidden}
 .fan img{position:absolute;bottom:0;left:50%;height:88%;width:auto;transform-origin:50% 100%;animation:fanIn .9s var(--spring) both}
+.fan.al img{animation-name:fanIn2}@keyframes fanIn2{from{opacity:0;transform:translateY(40px)}}
 @keyframes fanIn{from{opacity:0;transform:translateX(-50%) translateY(40px) rotate(0)}}
 /* bilgiler */
 .prodHead{display:flex;gap:14px;align-items:center;margin-bottom:18px}
@@ -556,7 +557,7 @@ function askFile(fn){pickTarget=fn;$('fileIn').click()}
 const DEMO_P=[{f:'aski',name:'Ekru Bouclé Ceket',price:'4890',desc:'Altın düğmeli, kısa kesim bouclé ceket. Saten astarlı.',sizes:['XS'],color:'Ekru'},
   {f:'urun2-aski',name:'Bordo Kaşmir Kazak',price:'3690',desc:'Yumuşak kaşmir karışımı, bisiklet yaka, rahat kalıp.',sizes:['XL'],color:'Bordo'}];
 /* kombin fotoğrafları: P0/P1 = panelden eklenen 1. ve 2. ürün; konumlar fotoğraf üzerindeki nokta (% x, % y) */
-const DEMO_M={'uzerinde-boy':[['P0',[50,30]],['gp1',[50,66]],['s1',[45,93]]],'kombin-2':[['P1',[50,33]],['kpn1',[50,65]],['lf1',[50,92]]],'kombin-3':[['c1',[20,22]],['bt2',[52,38]],['ij1',[44,64]],['s1',[48,91]]],'kombin-4':[['lj1',[20,23]],['gt1',[51,38]],['tp1',[45,64]],['bt1',[46,93]]],'kombin-5':[['sh1',[49,40]],['jn1',[49,68]],['ksl1',[49,91]]]};
+const DEMO_M={'uzerinde-boy':[['P0',[50,30]],['gp1',[50,66]],['s1',[45,93]]],'kombin-2':[['P1',[50,33]],['kpn1',[50,65]],['lf1',[50,92]]],'kombin-3':[['c1',[33,24]],['bt2',[52,38]],['ij1',[44,64]],['s1',[48,91]]],'kombin-4':[['lj1',[20,23]],['gt1',[51,38]],['tp1',[45,64]],['bt1',[46,93]]],'kombin-5':[['sh1',[49,40]],['jn1',[49,68]],['ksl1',[49,91]]]};
 const DEMO_MK=Object.keys(DEMO_M);
 const CATALOG={};[...SITE.map(p=>({...p,cat:'ust'})),...OTHER,
   ...[['kpn1','Krem Yün Pantolon',5200,'k-kpn1','alt'],['bt2','Beyaz Kalın Tişört',1690,'k-bt2','ust'],['gt1','Siyah Balıkçı Triko',3900,'k-gt1','ust'],['tp1','Gri Çizgili Pantolon',4900,'k-tp1','alt'],['bt1','Siyah Deri Bot',5890,'urun-bot','ayk'],['jn1','Açık Mavi Bol Jean',2890,'urun-jean','alt'],['ksl1','Bej Süet Loafer',6400,'k-ksl1','ayk']].map(([id,name,price,f,cat])=>({id,name,price,img:IMG(f),cat}))].forEach(p=>CATALOG[p.id]=p);
@@ -645,7 +646,7 @@ $('publishM').onclick=async()=>{const b=$('publishM');b.innerHTML='<i class="spi
   const prev=S.models;S.models=M.list.filter(m=>m.sel.size).map(m=>({img:m.img,items:[...m.sel].map(([id,pos])=>({id,cat:(prodOf(id)||{}).cat||'ust',pos:pos||null}))}));S.model=null;
   const okSave=save();await wait(1000);b.textContent='Yayınla';b.style.pointerEvents='';if(!okSave){S.models=prev;return}
   const n=S.models.length,imgs=S.models.slice(0,5);
-  $('doneM').innerHTML=`<div class="fan">${imgs.map((m,i)=>{const o=i-(imgs.length-1)/2;return `<img src="${m.img}" alt="" style="left:${(i+.5)/imgs.length*100}%;transform:translateX(-50%);z-index:${10-Math.abs(Math.round(o))};animation-delay:${.15+i*.08}s">`}).join('')}</div><span class="check">${OK}</span><h4>Yayınlandı</h4><p>Kombinler bölümünde ilk ${n} kombin artık senin fotoğrafların.</p>`;
+  $('doneM').innerHTML=`<div class="fan">${imgs.map((m,i)=>{const o=i-(imgs.length-1)/2;return `<img src="${m.img}" alt="" style="left:${(i+.5)/imgs.length*100}%;transform:translateX(-50%);z-index:${10-Math.abs(Math.round(o))};animation-delay:${.15+i*.08}s">`}).join('')}</div><span class="check">${OK}</span><h4>Yayınlandı</h4><p>Kombinler bölümünde ilk ${n} kombin artık senin fotoğrafların.</p>`;alignFan($('doneM').querySelector('.fan'));
   setPane('shModel',2);$('modelTitle').textContent='';renderHome();toast('Kombin fotoğrafları yayınlandı',`${n} fotoğraf, Kombinler bölümünde`)};
 $('openModel').onclick=()=>{resetModel();showSheet('shModel')};
 
@@ -657,6 +658,15 @@ try{if(sessionStorage.getItem('ms_panel_in')&&!OTO){$('email').value='elif@butik
 
 /* ---------- otomatik gösterim (?oto=1 / urun / model): video kaydı için ---------- */
 window.__oto=[];const log=(type,x)=>window.__oto.push({t:Math.round(performance.now()),type,x});
+
+/* yayınlandı ekranı: beş fotoğraf aynı baş hizası ve taban çizgisinde, kartın içine sığar */
+function alignFan(fan){if(!fan)return;const ims=[...fan.querySelectorAll('img')];
+  Promise.all(ims.map(im=>(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{const c=document.createElement('canvas'),w=c.width=120,h=c.height=Math.max(1,Math.round(120*im.naturalHeight/im.naturalWidth)),x=c.getContext('2d');x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data;let t=h,b=0,l=w,r=0;for(let y=0;y<h;y++)for(let X=0;X<w;X++)if(d[(y*w+X)*4+3]>40){if(y<t)t=y;if(y>b)b=y;if(X<l)l=X;if(X>r)r=X}if(b<t){t=0;b=h-1;l=0;r=w-1}return{t:t/h,b:(b+1)/h,l:l/w,r:(r+1)/w}}))).then(bs=>{
+    const W=fan.clientWidth,n=ims.length,slot=W/n,gap=38,topGap=26;let H=fan.clientHeight,figH=H-gap-topGap;
+    let k=1;bs.forEach((bb,i)=>{const ih=figH/(bb.b-bb.t),iw=ih*ims[i].naturalWidth/ims[i].naturalHeight,pw=(bb.r-bb.l)*iw;k=Math.min(k,slot*.94/pw)});figH*=k*.96;H=Math.round(figH+gap+topGap);fan.style.height=H+'px';const base=H-gap;
+    bs.forEach((bb,i)=>{const im=ims[i],ih=figH/(bb.b-bb.t),iw=ih*im.naturalWidth/im.naturalHeight;
+      im.style.height=ih+'px';im.style.bottom=(H-base-(1-bb.b)*ih)+'px';im.style.left=(slot*(i+.5)-(bb.l+bb.r)/2*iw)+'px';im.style.transform='none'});
+    fan.classList.add('al')})}
 async function tap(el){if(typeof el==='string')el=$(el);const sc=el.closest(".pane,.screen");if(sc){const er=el.getBoundingClientRect(),cr=sc.getBoundingClientRect();sc.scrollTo({top:sc.scrollTop+er.top-cr.top-cr.height/2+er.height/2,behavior:"smooth"})}await wait(320);const r=el.getBoundingClientRect(),a=app.getBoundingClientRect();const t=$('tap');t.style.left=(r.left-a.left+r.width/2)+'px';t.style.top=(r.top-a.top+r.height/2)+'px';t.classList.remove('go');void t.offsetWidth;t.classList.add('go');log('tap',el.id||el.dataset.n||el.dataset.id||el.textContent.trim().slice(0,20));await wait(160);el.click();await wait(260)}
 async function type(el,text,ms=70){el=$(el);el.focus({preventScroll:true});el.classList.add('typing');for(const ch of text){el.value+=ch;el.dispatchEvent(new Event('input'));log('key',ch);await wait(ms+Math.random()*45)}el.classList.remove('typing')}
 const until=async(fn,max=15000)=>{const t0=performance.now();while(!fn()&&performance.now()-t0<max)await wait(100)};
