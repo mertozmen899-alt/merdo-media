@@ -15,7 +15,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);font-variation-settings:'wdth' 100;-webkit-font-smoothing:antialiased;overflow:hidden}
-button,input{font:inherit;color:inherit}
+button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 img{display:block;max-width:100%}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -174,6 +174,44 @@ img{display:block;max-width:100%}
 .back2 b{display:block;font-weight:600;font-size:14.5px}
 .back2 small{color:var(--soft);font-size:13px}
 
+/* ön / arka yüz seçici */
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.side{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--white);text-align:left;transition:border-color .2s,box-shadow .2s}
+.side i{width:40px;height:50px;border-radius:9px;background:#efeff1;display:grid;place-items:center;flex:none;overflow:hidden;color:var(--soft)}
+.side i img{height:46px;width:auto}
+.side b{display:block;font-size:14px;font-weight:600}
+.side small{display:block;font-size:12px;color:var(--soft);line-height:1.25}
+.side.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.side.ok small{color:var(--ok)}
+.side.hint{animation:hint 1.3s ease-in-out infinite}
+@keyframes hint{50%{border-color:var(--glow);box-shadow:0 0 0 4px rgba(124,140,255,.22)}}
+.ta{height:auto;min-height:74px;padding:13px 16px;resize:none;line-height:1.4}
+.field>span em{font-style:normal;color:#a3a3a6}
+.sws{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sws button{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);transition:transform .15s,box-shadow .2s}
+.sws button[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+/* çoklu kombin fotoğrafı */
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shot.mt{height:auto;width:auto;aspect-ratio:9/16;border:0;border-radius:14px;background:#e7e2db}
+.shot.mt .scan::after{height:40px}
+.madd{aspect-ratio:9/16;border-radius:14px;border:1.5px dashed #c9c9cc;background:var(--white);display:grid;place-content:center;justify-items:center;gap:6px;padding:8px;text-align:center;color:var(--soft);font-size:12px;line-height:1.25}
+.madd .cam{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.madd .cam svg{width:20px}
+.madd b{color:var(--ink);font-size:13.5px;font-weight:600}
+.mrows{display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--white)}
+.mrow>i{height:108px;border-radius:10px;background:#efe9e1;display:grid;place-items:end center;overflow:hidden}
+.mrow>i img{height:100px;width:auto}
+.mrow b{font-size:14.5px;font-weight:600}
+.mrow small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--glow);font-weight:600;margin:1px 0 7px}
+.mrow small svg{width:12px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mc{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 4px;border-radius:10px;border:1px solid var(--line);background:var(--white);font-size:12.5px;transition:background .2s,color .2s,border-color .2s}
+.mc img{width:24px;height:24px;object-fit:contain;border-radius:6px;background:#f1f1f2}
+.mc[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fan{position:relative;width:100%;height:330px;border-radius:22px;background:linear-gradient(#efe9e1,#e3d9cc);overflow:hidden}
+.fan img{position:absolute;bottom:0;left:50%;height:88%;width:auto;transform-origin:50% 100%;animation:fanIn .9s var(--spring) both}
+@keyframes fanIn{from{opacity:0;transform:translateX(-50%) translateY(40px) rotate(0)}}
 /* bilgiler */
 .prodHead{display:flex;gap:14px;align-items:center;margin-bottom:18px}
 .prodHead i{width:64px;height:80px;border-radius:14px;background:#ebebed;display:grid;place-items:center;flex:none}
@@ -309,7 +347,7 @@ img{display:block;max-width:100%}
       <div class="mini" id="mini"><div class="miniT" id="miniT"></div></div>
     </div>
     <div class="sec">
-      <div class="secH"><h2>Model fotoğrafları</h2><button type="button" id="openModel">Kendi fotoğrafını koy</button></div>
+      <div class="secH"><h2>Model fotoğrafları</h2><button type="button" id="openModel">Kendi fotoğraflarını koy</button></div>
       <div class="models" id="models"></div>
     </div>
     <div class="sec">
@@ -333,17 +371,18 @@ img{display:block;max-width:100%}
           <div class="empty"><span class="cam"><svg width="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.5-2h7.4l1.5 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></span><b>Fotoğraf çek</b><span>ya da galeriden seç</span></div>
         </div>
         <div class="status hidden" id="statA"><i class="dot"></i><span>Arka plan siliniyor</span><b>0%</b></div>
-        <button class="back2" type="button" id="backBtn"><i><svg width="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><span><b>Arka yüz fotoğrafı</b><small>İsteğe bağlı. Müşteri ürünü askıda çevirebilir.</small></span></button>
+        <div class="sides"><button class="side on" type="button" id="sideF"><i><svg width="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.5-2h7.4l1.5 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></i><span><b>Ön yüz</b><small>Önden çek</small></span></button><button class="side" type="button" id="sideB"><i><svg width="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><span><b>Arka yüz</b><small>Müşteri ürünü çevirebilir</small></span></button></div>
         <div class="shF"><button class="btn" id="toInfo" type="button" disabled>Devam et</button><button class="link" type="button" id="demoProd">Örnek fotoğrafla dene</button></div>
       </div>
       <div class="pane" data-p="1">
         <div class="prodHead"><i><img id="infoThumb" alt=""></i><p>Bilgileri doldur. Müşteri bunları ürün sayfasında görür.</p></div>
         <div class="fGrid">
           <label class="field"><span>Ürün adı</span><input class="input" id="pName" placeholder="Örn. Ekru Bouclé Ceket" autocomplete="off"></label>
+          <label class="field"><span>Açıklama <em>(isteğe bağlı)</em></span><textarea class="input ta" id="pDesc" rows="2" placeholder="Kumaş, kalıp, bakım bilgisi"></textarea></label>
           <label class="field"><span>Fiyat</span><span class="priceWrap"><input class="input" id="pPrice" inputmode="numeric" placeholder="0" autocomplete="off"></span></label>
           <div class="field"><span>Kategori</span><div class="seg" id="pCat"><button class="chip" type="button" data-v="ust" aria-pressed="true">Üst giyim</button><button class="chip" type="button" data-v="alt" aria-pressed="false">Alt giyim</button><button class="chip" type="button" data-v="ayk" aria-pressed="false">Ayakkabı</button><button class="chip" type="button" data-v="aks" aria-pressed="false">Aksesuar</button></div></div>
           <div class="field"><span>Bedenler</span><div class="seg" id="pSizes"></div></div>
-          <div class="field"><span>Renk</span><div class="colorRow"><i class="sw" id="pSw"></i><span><b id="pColName">Ekru</b><small>Fotoğraftan algılandı</small></span><span class="auto"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>Otomatik</span></div></div>
+          <div class="field"><span>Renk</span><div class="colorRow"><i class="sw" id="pSw"></i><span><b id="pColName">Ekru</b><small>Fotoğraftan algılandı</small></span><span class="auto"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>Otomatik</span></div><div class="sws" id="pSws"></div></div>
         </div>
         <div class="shF"><button class="btn" id="toPreview" type="button" disabled>Önizle</button></div>
       </div>
@@ -360,33 +399,26 @@ img{display:block;max-width:100%}
     </div>
   </div>
 
-  <!-- MODEL FOTOĞRAFI -->
+  <!-- MODEL FOTOĞRAFLARI -->
   <div class="sheet" id="shModel" role="dialog" aria-modal="true" aria-labelledby="modelTitle">
     <i class="grab"></i>
-    <div class="shH"><h3 id="modelTitle">Model fotoğrafı</h3><button class="x" type="button" data-close aria-label="Kapat"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2 2 12"/></svg></button></div>
+    <div class="shH"><h3 id="modelTitle">Kombin fotoğrafları</h3><button class="x" type="button" data-close aria-label="Kapat"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2 2 12"/></svg></button></div>
     <div class="steps" id="modelSteps"><i></i><i></i><i></i></div>
     <div class="shB">
       <div class="pane on" data-p="0">
-        <p class="lead">Hangi kombinin yerine kendi fotoğrafın gelsin?</p>
-        <div class="pick" id="pick"></div>
-        <div class="shF"><button class="btn" id="toMShot" type="button">Devam et</button></div>
+        <p class="lead">Ürünlerini giydiğin boy fotoğraflarını seç. Birden çok seçebilirsin, arka planları biz sileriz.</p>
+        <div class="mgrid" id="mgrid"><button class="madd" type="button" id="mAdd"><span class="cam"><svg width="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.5-2h7.4l1.5 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></span><b>Fotoğraf ekle</b><span>Birden çok seçebilirsin</span></button></div>
+        <div class="status hidden" id="statM"><i class="dot"></i><span>Arka planlar siliniyor</span><b></b></div>
+        <div class="shF"><button class="btn" id="toWear" type="button" disabled>Devam et</button><button class="link" type="button" id="demoModel">Örnek fotoğraflarla dene</button></div>
       </div>
       <div class="pane" data-p="1">
-        <p class="lead">Boydan, tek kişi, baştan ayağa görünen bir fotoğraf seç. Arka planı biz sileriz.</p>
-        <div class="shot model" id="shotM">
-          <div class="empty"><span class="cam"><svg width="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.5-2h7.4l1.5 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></span><b>Fotoğraf seç</b><span>Üzerinde ürünlerin olduğu boy fotoğrafı</span></div>
-        </div>
-        <div class="status hidden" id="statM"><i class="dot"></i><span>Arka plan siliniyor</span><b>0%</b></div>
-        <div class="shF"><button class="btn" id="toWear" type="button" disabled>Devam et</button><button class="link" type="button" id="demoModel">Örnek fotoğrafla dene</button></div>
-      </div>
-      <div class="pane" data-p="2">
-        <p class="lead">Bu fotoğrafta neler var? Müşteri dokununca bu ürünleri görür.</p>
-        <div class="wear" id="wear"></div>
+        <p class="lead">Her fotoğrafta hangi ürünler var? Müşteri fotoğrafa dokununca bunları görür.</p>
+        <div class="mrows" id="mrows"></div>
         <div class="shF"><button class="btn" id="publishM" type="button" disabled>Yayınla</button></div>
       </div>
-      <div class="pane" data-p="3">
+      <div class="pane" data-p="2">
         <div class="fin" id="doneM"></div>
-        <div class="shF"><a class="btn" id="seeSiteM" href="../#kombin" target="_blank" rel="noopener">Sitede gör</a><button class="btn ghost" type="button" data-close>Kapat</button></div>
+        <div class="shF"><a class="btn" id="seeSiteM" href="../?model=1#kombin" target="_blank" rel="noopener">Sitede gör</a><button class="btn ghost" type="button" data-close>Kapat</button></div>
       </div>
     </div>
   </div>
@@ -400,7 +432,7 @@ img{display:block;max-width:100%}
 
   <ol class="toasts" id="toasts" aria-live="polite"></ol>
   <div class="tap" id="tap"></div>
-  <input type="file" id="fileIn" accept="image/*" hidden>
+  <input type="file" id="fileIn" accept="image/*" hidden><input type="file" id="fileMulti" accept="image/*" multiple hidden>
 </div></div>
 </div>
 
@@ -428,7 +460,7 @@ const SZ=['XS','S','M','L','XL'],PT=['28','30','32','34','36'],SH=['38','39','40
 const SIZES={ust:SZ,alt:PT,ayk:SH,aks:TK};
 const COLORS=[['Ekru','#eee6d6'],['Krem','#f3ead8'],['Beyaz','#f7f7f5'],['Bej','#d8c4a6'],['Camel','#b98a5a'],['Kahve','#6b4a32'],['Haki','#6f6b4a'],['Gri','#9a9a98'],['Antrasit','#3c3d40'],['Siyah','#1c1c1c'],['Lacivert','#1f2a44'],['Mavi','#5b7fb0'],['Bordo','#6e2430'],['Kırmızı','#b3312c'],['Pembe','#e3a9b4'],['Yeşil','#3f6b4f']];
 
-let S={products:[],model:null};
+let S={products:[],model:null,models:[]};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.products))S=d}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('Kaydedilemedi','Tarayıcı belleği dolu. Demoyu sıfırlayıp tekrar dene.',0);return false}}
 
@@ -456,7 +488,7 @@ function railItems(){return [...S.products.filter(p=>p.cat==='ust').slice().reve
 function renderHome(newId){const items=railItems();
   $('miniT').innerHTML=items.map(p=>`<div class="mi${p.id===newId?' new':''}">${HANGER}<img class="g" src="${p.img}" alt="${esc(p.name)}" loading="lazy"><em>${tl(p.price)}</em></div>`).join('');
   $('railN').textContent=items.length;$('sumRail').textContent=items.length;
-  const looks=LOOKS.map((L,i)=>S.model&&S.model.slot===i?{name:'Butik (sen)',img:S.model.img,mine:1}:L);
+  const mine=(S.models&&S.models.length?S.models:S.model?[S.model]:[]).map((m,i)=>({name:`Kombin ${i+1}`,img:m.img,mine:1}));const looks=[...mine,...LOOKS.slice(mine.length)];
   $('models').innerHTML=looks.map(L=>`<div class="md${L.mine?' mine':''}"><i><img src="${L.img}" alt="" loading="lazy"></i>${esc(L.name)}</div>`).join('');
   const ord=[['1048','Camel Kaban','M','Hazırlanıyor',SITE[1].img,1],['1047','Krem Triko','S','Kargoda',SITE[6].img,0],['1046','Siyah Deri Ceket','L','Kargoda',SITE[3].img,0]];
   if(S.products[0])ord.unshift(['1049',S.products[S.products.length-1].name,'S','Yeni',S.products[S.products.length-1].img,1]);
@@ -468,7 +500,9 @@ function showSheet(id){openSheet=$(id);$('scrim').classList.add('on');openSheet.
 function closeSheet(){if(!openSheet)return;openSheet.classList.remove('on');$('scrim').classList.remove('on');app.classList.remove('sheeted');openSheet=null}
 $('scrim').onclick=closeSheet;
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeSheet));
-function setPane(sheet,k){const ps=[...$(sheet).querySelectorAll('.pane')];ps.forEach((p,i)=>{p.classList.toggle('on',i===k);p.classList.toggle('past',i<k)});[...$(sheet).querySelectorAll('.steps i')].forEach((s,i)=>s.classList.toggle('done',i<=k));$(sheet).querySelector('.steps').style.visibility=k>2?'hidden':'visible'}
+/* alt butonlar kayan içerikle birlikte yukarı kaymasın */
+document.querySelectorAll(".pane").forEach(p=>{const f=p.querySelector(":scope>.shF");if(f)p.addEventListener("scroll",()=>{f.style.transform="translateY("+p.scrollTop+"px)"},{passive:true})});
+function setPane(sheet,k){const ps=[...$(sheet).querySelectorAll('.pane')];ps.forEach((p,i)=>{p.classList.toggle('on',i===k);p.classList.toggle('past',i<k)});[...$(sheet).querySelectorAll('.steps i')].forEach((s,i)=>s.classList.toggle('done',i<=k));const ps2=$(sheet).querySelectorAll('.pane').length;$(sheet).querySelector('.steps').style.visibility=k>=ps2-1?'hidden':'visible'}
 /* sürükleyerek kapatma */
 document.querySelectorAll('.sheet').forEach(sh=>{let y0=null,dy=0;const g=sh.querySelector('.grab'),hd=sh.querySelector('.shH');[g,hd].forEach(h=>{h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;sh.style.transition='none';h.setPointerCapture(e.pointerId)});h.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`});h.addEventListener('pointerup',()=>{if(y0==null)return;y0=null;sh.style.transition='';sh.style.transform='';if(dy>110)closeSheet()})})});
 
@@ -480,7 +514,7 @@ async function trim(src){const i=await loadImg(src);const c=document.createEleme
 async function dominant(src){const i=await loadImg(src);const c=document.createElement('canvas');c.width=60;c.height=Math.max(1,Math.round(60*i.naturalHeight/i.naturalWidth));const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;let R=0,G=0,B=0,n=0;for(let k=0;k<d.length;k+=4)if(d[k+3]>200){R+=d[k];G+=d[k+1];B+=d[k+2];n++}if(!n)return COLORS[0];R/=n;G/=n;B/=n;let best=COLORS[0],bd=1e9;for(const c2 of COLORS){const h=c2[1];const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);const dd=(r-R)**2*2+(g-G)**2*4+(b-B)**2*3;if(dd<bd){bd=dd;best=c2}}return best}
 let bgLib=null;
 /* örnek fotoğraflar (dosya adı/boyutu tanınırsa) için önceden temizlenmiş kesik kullanılır */
-const KNOWN=[[/aski[-_ ]?on/i,505100,'demo/aski-on-kesik.webp'],[/aski[-_ ]?arka/i,479566,'demo/aski-arka-kesik.webp'],[/uzerinde|boy/i,405719,'demo/uzerinde-boy-kesik.webp']];
+const KNOWN=[[/urun2[-_ ]?aski[-_ ]?on/i,-1,'demo/urun2-aski-on-kesik.webp'],[/urun2[-_ ]?aski[-_ ]?arka/i,-1,'demo/urun2-aski-arka-kesik.webp'],[/^aski[-_ ]?on/i,505100,'demo/aski-on-kesik.webp'],[/^aski[-_ ]?arka/i,479566,'demo/aski-arka-kesik.webp'],[/uzerinde|boy/i,405719,'demo/uzerinde-boy-kesik.webp'],...['kombin-2','kombin-3','kombin-4','kombin-5'].map(k=>[new RegExp(k,'i'),-1,`demo/${k}-kesik.webp`])];
 async function removeBg(file,onP,garment=true){const k=KNOWN.find(([re,sz])=>re.test(file.name||'')||file.size===sz);if(k){for(let i=1;i<=12;i++){onP(i/12*.9);await wait(90)}return k[2]}
   if(!bgLib)bgLib=import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');const m=await bgLib;const blob=await m.removeBackground(file,{progress:(k,c,t)=>{if(t)onP(Math.min(.9,c/t*.9))},output:{format:'image/png'}});return cleanCut(URL.createObjectURL(blob),garment)}
 /* kesiği temizle: en büyük parça kalır, iç boşluklar korunur, üründe askı kancası kesilir */
@@ -498,7 +532,7 @@ async function cleanCut(src,garment){const i=await loadImg(src);const W=i.natura
   x.putImageData(id,0,0);return c.toDataURL('image/png')}
 
 /* fotoğraf çerçevesine yükle, arka planı silerek göster */
-async function runShot(shotId,statId,rawSrc,getCut){const shot=$(shotId),st=$(statId);
+async function runShot(shotId,statId,rawSrc,getCut,label='Arka plan'){const shot=$(shotId),st=$(statId);
   shot.classList.add('has');shot.classList.remove('clean');shot.innerHTML=`<img class="raw" src="${rawSrc}" alt=""><i class="chk"></i><img class="cut" alt=""><i class="scan"></i>`;
   st.classList.remove('hidden','done');st.querySelector('span').textContent='Fotoğraf inceleniyor';const pct=st.querySelector('b');pct.textContent='0%';
   shot.classList.add('analyse');
@@ -518,85 +552,135 @@ let pickTarget=null;
 $('fileIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&pickTarget)pickTarget(f)};
 function askFile(fn){pickTarget=fn;$('fileIn').click()}
 
+/* ---------- örnek (demo) içerik ---------- */
+const DEMO_P=[{f:'aski',name:'Ekru Bouclé Ceket',price:'4890',desc:'Altın düğmeli, kısa kesim bouclé ceket. Saten astarlı.',sizes:['XS'],color:'Ekru'},
+  {f:'urun2-aski',name:'Bordo Kaşmir Kazak',price:'3690',desc:'Yumuşak kaşmir karışımı, bisiklet yaka, rahat kalıp.',sizes:['XL'],color:'Bordo'}];
+/* kombin fotoğrafları: P0/P1 = panelden eklenen 1. ve 2. ürün; konumlar fotoğraf üzerindeki nokta (% x, % y) */
+const DEMO_M={'uzerinde-boy':[['P0',[50,30]],['gp1',[50,66]],['s1',[45,93]]],'kombin-2':[['P1',[50,33]],['kpn1',[50,65]],['lf1',[50,92]]],'kombin-3':[['c1',[64,58]],['bt2',[49,33]],['ij1',[47,68]],['s1',[49,91]]],'kombin-4':[['lj1',[63,44]],['gt1',[49,27]],['tp1',[48,66]],['bt1',[48,93]]],'kombin-5':[['sh1',[49,40]],['jn1',[49,68]],['ksl1',[49,91]]]};
+const DEMO_MK=Object.keys(DEMO_M);
+const CATALOG={};[...SITE.map(p=>({...p,cat:'ust'})),...OTHER,
+  ...[['kpn1','Krem Yün Pantolon',5200,'k-kpn1','alt'],['bt2','Beyaz Kalın Tişört',1690,'k-bt2','ust'],['gt1','Siyah Balıkçı Triko',3900,'k-gt1','ust'],['tp1','Gri Çizgili Pantolon',4900,'k-tp1','alt'],['bt1','Siyah Deri Bot',5890,'urun-bot','ayk'],['jn1','Açık Mavi Bol Jean',2890,'urun-jean','alt'],['ksl1','Bej Süet Loafer',6400,'k-ksl1','ayk']].map(([id,name,price,f,cat])=>({id,name,price,img:IMG(f),cat}))].forEach(p=>CATALOG[p.id]=p);
+const prodOf=id=>S.products.find(p=>p.id===id)||CATALOG[id];
+const resolve=id=>/^P\d$/.test(id)?(S.products[+id[1]]||{}).id:id;
+async function exists(u){try{const r=await fetch(u,{method:'HEAD'});return r.ok}catch(e){return false}}
+
 /* ---------- ürün ekle ---------- */
 let D={};
-function resetAdd(){D={id:'pn'+Date.now().toString(36),cat:'ust',sizes:['S','M','L'],color:COLORS[0]};
+const SIDE_EMPTY=$('sideB').querySelector('i').innerHTML;
+function resetAdd(){D={id:'pn'+Date.now().toString(36),cat:'ust',sizes:['S','M','L'],color:COLORS[0],demo:null};
   $('shotA').className='shot';$('shotA').innerHTML=$('shotA').dataset.empty;$('statA').classList.add('hidden');$('toInfo').disabled=true;
-  $('backBtn').querySelector('i').innerHTML='<svg width="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';$('backBtn').querySelector('b').textContent='Arka yüz fotoğrafı';
-  $('demoProd').classList.remove('hidden');$('pName').value='';$('pPrice').value='';setCat('ust');$('flip').classList.remove('b');setPane('shAdd',0);$('addTitle').textContent='Yeni ürün'}
-$('shotA').dataset.empty=$('shotA').innerHTML;$('shotM').dataset.empty=$('shotM').innerHTML;
-async function frontFrom(raw,cutFn){$('toInfo').disabled=true;$('demoProd').classList.add('hidden');try{const cut=await runShot('shotA','statA',raw,cutFn);D.img=await toDataURL(await trim(cut));D.color=await dominant(D.img);$('toInfo').disabled=false}catch(e){console.warn(e)}}
-$('shotA').onclick=()=>{if(OTO){demoFront();return}askFile(f=>{const u=URL.createObjectURL(f);frontFrom(u,p=>removeBg(f,p))})};
-async function demoFront(){await frontFrom('demo/aski-on.jpg',async p=>{for(let i=1;i<=10;i++){p(i/10);await wait(70)}return 'demo/aski-on-kesik.webp'})}
-$('demoProd').onclick=async()=>{await demoFront();await demoBack()};
-async function demoBack(){const b=$('backBtn');b.querySelector('b').textContent='Arka yüz hazırlanıyor';b.querySelector('i').innerHTML='<i class="spin" style="border-color:#ccc;border-top-color:#0f0f0f"></i>';await wait(900);D.back=await toDataURL(await trim('demo/aski-arka-kesik.webp'));b.querySelector('i').innerHTML=`<img src="${D.back}" alt="">`;b.querySelector('b').textContent='Arka yüz eklendi'}
-$('backBtn').onclick=()=>{if(OTO){demoBack();return}askFile(async f=>{const b=$('backBtn');b.querySelector('b').textContent='Arka yüz hazırlanıyor';b.querySelector('i').innerHTML='<i class="spin" style="border-color:#ccc;border-top-color:#0f0f0f"></i>';try{const cut=await removeBg(f,()=>{});D.back=await toDataURL(await trim(cut));b.querySelector('i').innerHTML=`<img src="${D.back}" alt="">`;b.querySelector('b').textContent='Arka yüz eklendi'}catch(e){b.querySelector('b').textContent='Arka yüz eklenemedi, tekrar dene'}})};
-$('toInfo').onclick=()=>{$('infoThumb').src=D.img;$('pSw').style.background=D.color[1];$('pColName').textContent=D.color[0];setPane('shAdd',1);$('addTitle').textContent='Ürün bilgileri';validate()};
+  $('sideF').className='side on';$('sideB').className='side';$('sideF').querySelector('i').innerHTML=$('sideF').dataset.empty;$('sideB').querySelector('i').innerHTML=SIDE_EMPTY;
+  $('sideF').querySelector('small').textContent='Önden çek';$('sideB').querySelector('small').textContent='Müşteri ürünü çevirebilir';
+  $('demoProd').classList.remove('hidden');$('pName').value='';$('pDesc').value='';$('pPrice').value='';setCat('ust');$('flip').classList.remove('b');setPane('shAdd',0);$('addTitle').textContent='Yeni ürün'}
+$('shotA').dataset.empty=$('shotA').innerHTML;$('sideF').dataset.empty=$('sideF').querySelector('i').innerHTML;
+function demoSet(){return DEMO_P[Math.min(S.products.length,DEMO_P.length-1)]}
+async function upSide(which,raw,cutFn){const front=which==='F';$('toInfo').disabled=true;$('demoProd').classList.add('hidden');
+  $('sideF').classList.toggle('on',front);$('sideB').classList.toggle('on',!front);$('sideB').classList.remove('hint');
+  try{const cut=await runShot('shotA','statA',raw,cutFn,front?'Ön yüz: arka plan siliniyor':'Arka yüz: arka plan siliniyor');const img=await toDataURL(await trim(cut));
+    const el=$(front?'sideF':'sideB');el.querySelector('i').innerHTML=`<img src="${img}" alt="">`;el.classList.add('ok');el.querySelector('small').textContent='Eklendi';
+    if(front){D.img=img;D.color=await dominant(img);if(!D.back)$('sideB').classList.add('hint')}else D.back=img}
+  catch(e){console.warn(e)}
+  $('toInfo').disabled=!D.img}
+const demoCut=f=>async p=>{for(let i=1;i<=10;i++){p(i/10);await wait(70)}return `demo/${f}-kesik.webp`};
+async function demoSide(which){const d=D.demo||(D.demo=demoSet());const f=d.f+(which==='F'?'-on':'-arka');await upSide(which,`demo/${f}.jpg`,demoCut(f))}
+function sideClick(which){if(which==='B'&&!D.img){toast('Önce ön yüzü çek','Arka yüz ön yüzden sonra eklenir.',0);return}
+  const has=which==='F'?D.img:D.back;
+  if(has){$('sideF').classList.toggle('on',which==='F');$('sideB').classList.toggle('on',which==='B');const sh=$('shotA');sh.className='shot has clean';sh.innerHTML=`<i class="chk" style="clip-path:none"></i><img class="cut" src="${has}" alt="" style="clip-path:none;object-fit:contain;padding:6% 10%">`;return}
+  if(OTO||D.demo){demoSide(which);return}
+  askFile(f=>{const u=URL.createObjectURL(f);upSide(which,u,p=>removeBg(f,p))})}
+$('shotA').onclick=()=>sideClick(!D.img?'F':!D.back?'B':($('sideF').classList.contains('on')?'F':'B'));
+$('sideF').onclick=()=>sideClick('F');$('sideB').onclick=()=>sideClick('B');
+$('demoProd').onclick=async()=>{D.demo=demoSet();await demoSide('F');await wait(400);await demoSide('B')};
+function paintColor(){$('pSw').style.background=D.color[1];$('pColName').textContent=D.color[0];
+  const names=[D.color[0],'Siyah','Beyaz','Bej','Gri','Lacivert','Bordo','Camel','Ekru'].filter((n,i,a)=>a.indexOf(n)===i).slice(0,8);
+  $('pSws').innerHTML=names.map(n=>{const c=COLORS.find(x=>x[0]===n);return `<button type="button" data-n="${n}" style="background:${c[1]}" aria-label="${n}" aria-pressed="${n===D.color[0]}"></button>`}).join('')}
+$('pSws').onclick=e=>{const b=e.target.closest('button');if(!b)return;D.color=COLORS.find(x=>x[0]===b.dataset.n);$('pSw').style.background=D.color[1];$('pColName').textContent=D.color[0];[...$('pSws').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('pColName').nextElementSibling.textContent='Sen seçtin'};
+$('toInfo').onclick=()=>{$('infoThumb').src=D.img;paintColor();$('pColName').nextElementSibling.textContent='Fotoğraftan algılandı';setPane('shAdd',1);$('addTitle').textContent='Ürün bilgileri';validate()};
 function setCat(v){D.cat=v;[...$('pCat').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));const list=SIZES[v];D.sizes=v==='ust'?['S','M','L']:list.slice(1,4);if(v==='aks')D.sizes=list.slice();$('pSizes').innerHTML=list.map(s=>`<button class="chip sz" type="button" aria-pressed="${D.sizes.includes(s)}">${s}</button>`).join('');validate()}
 $('pCat').onclick=e=>{const b=e.target.closest('button');if(b)setCat(b.dataset.v)};
 $('pSizes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.textContent,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);D.sizes=on?[...D.sizes,s]:D.sizes.filter(x=>x!==s);const order=SIZES[D.cat];D.sizes.sort((a,c)=>order.indexOf(a)-order.indexOf(c));validate()};
 $('pPrice').oninput=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=d?(+d).toLocaleString('tr-TR'):'';validate()};
 $('pName').oninput=validate;
 function validate(){$('toPreview').disabled=!($('pName').value.trim().length>1&&$('pPrice').value&&D.sizes&&D.sizes.length)}
-$('toPreview').onclick=()=>{D.name=$('pName').value.trim();D.price=+$('pPrice').value.replace(/\D/g,'');
+$('toPreview').onclick=()=>{D.name=$('pName').value.trim();D.desc=$('pDesc').value.trim();D.price=+$('pPrice').value.replace(/\D/g,'');
   const f=$('flip');f.querySelector('.fr').src=D.img;const bk=f.querySelector('.bk');bk.src=D.back||D.img;bk.className=D.back?'bk':'bk mir';
-  $('prevTag').textContent=tl(D.price);
-  $('sumList').innerHTML=`<div><span>Ürün</span><b>${esc(D.name)}</b></div><div><span>Fiyat</span><b>${tl(D.price)}</b></div><div><span>Bedenler</span><b>${D.sizes.join(', ')}</b></div><div><span>Renk</span><b>${D.color[0]}</b></div><div><span>Nerede görünecek</span><b>${D.cat==='ust'?'Askı rayı, en başta':'Ürün listesi, en başta'}</b></div>`;
+  $('prevTag').textContent=tl(D.price);$('flipBtn').lastChild.textContent='Arkasını gör';f.classList.remove('b');
+  $('sumList').innerHTML=`<div><span>Ürün</span><b>${esc(D.name)}</b></div><div><span>Fiyat</span><b>${tl(D.price)}</b></div><div><span>Bedenler</span><b>${D.sizes.join(', ')}</b></div><div><span>Renk</span><b>${D.color[0]}</b></div><div><span>Fotoğraflar</span><b>${D.back?'Ön ve arka':'Ön'}</b></div><div><span>Nerede görünecek</span><b>${D.cat==='ust'?'Askı rayı, en başta':'Ürün listesi, en başta'}</b></div>`;
   setPane('shAdd',2);$('addTitle').textContent='Önizleme'};
 $('flipBtn').onclick=()=>{const f=$('flip');f.classList.toggle('b');$('flipBtn').lastChild.textContent=f.classList.contains('b')?'Önünü gör':'Arkasını gör'};
 $('publish').onclick=async()=>{const b=$('publish');b.innerHTML='<i class="spin"></i>Yayınlanıyor';b.style.pointerEvents='none';
-  const prod={id:D.id,name:D.name,price:D.price,cat:D.cat,sizes:D.sizes,colors:[D.color[1]],colorName:D.color[0],img:D.img,back:D.back||'',t:Date.now()};
+  const prod={id:D.id,name:D.name,price:D.price,cat:D.cat,sizes:D.sizes,colors:[D.color[1]],colorName:D.color[0],desc:D.desc||'',img:D.img,back:D.back||'',t:Date.now()};
   S.products.push(prod);const okSave=save();await wait(1000);b.textContent='Yayınla';b.style.pointerEvents='';if(!okSave){S.products.pop();return}
   $('doneBox').innerHTML=`<div class="hangStage"><i class="bar"></i><div class="hg"><svg viewBox="0 0 84 48"><path d="M36 9a6 6 0 1 1 8 5q-2 1-2 5v4L6 42q-3 2 1 3h70q4-1 1-3L42 23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="flip" style="height:250px"><img class="fr" src="${D.img}" alt=""></div></div></div><span class="check">${OK}</span><h4>Yayınlandı</h4><p>${esc(D.name)} şimdi sitende${D.cat==='ust'?', askı rayının en başında':''}.</p>`;
   $('seeSite').href=`../?yeni=${encodeURIComponent(D.id)}#aski-rayi`;
   setPane('shAdd',3);$('addTitle').textContent='';renderHome(D.id);toast('Ürün yayınlandı',`${D.name}, ${tl(D.price)}`)};
 $('addBtn').onclick=()=>{resetAdd();showSheet('shAdd')};
 
-/* ---------- model fotoğrafı ---------- */
-let M={};
-function resetModel(){M={slot:0,items:new Set()};$('pick').innerHTML=LOOKS.map((L,i)=>`<button class="pk" type="button" aria-pressed="${i===0}"><i><img src="${L.img}" alt=""></i>${esc(L.name)}</button>`).join('');
-  $('shotM').className='shot model';$('shotM').innerHTML=$('shotM').dataset.empty;$('statM').classList.add('hidden');$('demoModel').classList.remove('hidden');$('toWear').disabled=true;$('publishM').disabled=true;setPane('shModel',0);$('modelTitle').textContent='Model fotoğrafı'}
-$('pick').onclick=e=>{const b=e.target.closest('.pk');if(!b)return;const ks=[...$('pick').children];M.slot=ks.indexOf(b);ks.forEach(x=>x.setAttribute('aria-pressed',x===b))};
-$('toMShot').onclick=()=>{setPane('shModel',1);$('modelTitle').textContent='Kendi fotoğrafın'};
-async function modelFrom(raw,cutFn){$('toWear').disabled=true;$('demoModel').classList.add('hidden');try{const cut=await runShot('shotM','statM',raw,cutFn);M.img=await toDataURL(await trim(cut),1200);$('toWear').disabled=false}catch(e){console.warn(e)}}
-$('shotM').onclick=()=>{if(OTO){demoModelPhoto();return}askFile(f=>{const u=URL.createObjectURL(f);modelFrom(u,p=>removeBg(f,p,false))})};
-async function demoModelPhoto(){await modelFrom('demo/uzerinde-boy.jpg',async p=>{for(let i=1;i<=10;i++){p(i/10);await wait(70)}return 'demo/uzerinde-boy-kesik.webp'})}
-$('demoModel').onclick=demoModelPhoto;
-function wearList(){const mine=S.products.slice().reverse().map(p=>({...p,mine:1}));return [...mine,...OTHER,...SITE].slice(0,10)}
-$('toWear').onclick=()=>{const list=wearList();if(S.products.length)M.items.add(S.products[S.products.length-1].id);
-  $('wear').innerHTML=list.map(p=>`<button class="wr" type="button" data-id="${p.id}" aria-pressed="${M.items.has(p.id)}"><i><img src="${p.img}" alt=""></i><span><b>${esc(p.name)}</b><small>${p.mine?'Yeni eklediğin ürün':tl(p.price)}</small></span><span class="tick">${OK}</span></button>`).join('');
-  $('publishM').disabled=!M.items.size;setPane('shModel',2);$('modelTitle').textContent='Fotoğraftaki ürünler'};
-$('wear').onclick=e=>{const b=e.target.closest('.wr');if(!b)return;const id=b.dataset.id,on=!M.items.has(id);on?M.items.add(id):M.items.delete(id);b.setAttribute('aria-pressed',on);$('publishM').disabled=!M.items.size};
+/* ---------- kombin fotoğrafları (birden çok) ---------- */
+let M={list:[]};
+const MADD=$('mAdd').outerHTML;
+function resetModel(){M={list:[],busy:false};$('mgrid').innerHTML=MADD;$('mAdd').onclick=addModels;$('statM').classList.add('hidden');$('demoModel').classList.remove('hidden');$('toWear').disabled=true;$('publishM').disabled=true;setPane('shModel',0);$('modelTitle').textContent='Kombin fotoğrafları'}
+async function runTile(raw,cutFn){const t=document.createElement('div');t.className='shot model mt has';t.innerHTML=`<img class="raw" src="${raw}" alt=""><i class="chk"></i><img class="cut" alt=""><i class="scan"></i>`;$('mgrid').insertBefore(t,$('mAdd'));
+  t.classList.add('analyse');const cut=await cutFn(()=>{});t.classList.remove('analyse');const ci=t.querySelector('.cut');ci.src=cut;await ci.decode().catch(()=>{});
+  const chk=t.querySelector('.chk'),sc=t.querySelector('.scan'),H=t.clientHeight,t0=performance.now(),dur=1000;sc.style.opacity=1;
+  await new Promise(r=>{const f=n=>{const k=Math.min(1,(n-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,cl=`inset(0 0 ${100-e*100}% 0)`;chk.style.clipPath=cl;ci.style.clipPath=cl;sc.style.transform=`translateY(${e*H}px)`;k<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
+  sc.style.transition='opacity .3s';sc.style.opacity=0;t.querySelector('.raw').style.opacity=0;t.classList.add('clean');return cut}
+async function addFiles(items){if(M.busy)return;M.busy=true;$('demoModel').classList.add('hidden');$('toWear').disabled=true;const st=$('statM');st.classList.remove('hidden','done');const n0=M.list.length,tot=n0+items.length;
+  for(const [k,it] of items.entries()){st.querySelector('span').textContent='Arka planlar siliniyor';st.querySelector('b').textContent=`${n0+k+1} / ${tot}`;
+    try{const cut=await runTile(it.raw,it.cut);M.list.push({img:await toDataURL(await trim(cut),1200),key:it.key})}catch(e){console.warn(e)}}
+  st.classList.add('done');st.querySelector('span').textContent=`${M.list.length} fotoğraf hazır`;st.querySelector('b').textContent='';M.busy=false;$('toWear').disabled=!M.list.length;
+  if(M.list.length>=8)$('mAdd').classList.add('hidden')}
+async function demoModels(){const ks=[];for(const k of DEMO_MK)if(await exists(`demo/${k}-kesik.webp`))ks.push(k);await addFiles(ks.map(k=>({raw:`demo/${k}.jpg`,cut:async p=>{await wait(260);return `demo/${k}-kesik.webp`},key:k})))}
+function keyOf(f){const n=(f.name||'').toLowerCase();return DEMO_MK.find(k=>n.includes(k))||(f.size===405719?'uzerinde-boy':null)}
+function addModels(){if(OTO){demoModels();return}const fm=$('fileMulti');fm.onchange=()=>{const fs=[...fm.files].slice(0,8);fm.value='';addFiles(fs.map(f=>{const k=keyOf(f);return {raw:URL.createObjectURL(f),cut:k?async()=>{await wait(300);return `demo/${k}-kesik.webp`}:p=>removeBg(f,p,false),key:k}}))};fm.click()}
+$('demoModel').onclick=demoModels;
+const SPARK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/></svg>';
+$('toWear').onclick=()=>{const last=S.products.length?S.products[S.products.length-1].id:null;
+  M.list.forEach(m=>{const pre=(m.key&&DEMO_M[m.key]||[]).map(([id,pos])=>[resolve(id),pos]).filter(([id])=>id&&prodOf(id));m.sel=new Map(pre.length?pre:last?[[last,null]]:[])});
+  const pool=[...S.products.map(p=>p.id).reverse(),'gp1','s1','c1','lj1','ij1','sh1'];
+  $('mrows').innerHTML=M.list.map((m,i)=>{const ids=[...new Set([...m.sel.keys(),...pool])].slice(0,Math.max(5,m.sel.size));return `<div class="mrow" data-i="${i}"><i><img src="${m.img}" alt=""></i><div><b>Kombin ${i+1}</b><small>${SPARK}${m.sel.size?'Otomatik eşleştirildi, dokunarak değiştir':'Fotoğraftaki ürünleri seç'}</small><div class="mchips">${ids.map(id=>{const p=prodOf(id);return `<button class="mc" type="button" data-id="${id}" aria-pressed="${m.sel.has(id)}"><img src="${p.img}" alt="">${esc(p.name)}</button>`}).join('')}</div></div></div>`}).join('');
+  $('publishM').disabled=!M.list.some(m=>m.sel.size);setPane('shModel',1);$('modelTitle').textContent='Fotoğraflardaki ürünler'};
+$('mrows').onclick=e=>{const b=e.target.closest('.mc');if(!b)return;const m=M.list[+b.closest('.mrow').dataset.i],id=b.dataset.id;m.sel.has(id)?m.sel.delete(id):m.sel.set(id,null);b.setAttribute('aria-pressed',m.sel.has(id));$('publishM').disabled=!M.list.some(m=>m.sel.size)};
 $('publishM').onclick=async()=>{const b=$('publishM');b.innerHTML='<i class="spin"></i>Yayınlanıyor';b.style.pointerEvents='none';
-  const all=[...S.products,...SITE,...OTHER];const items=[...M.items].map(id=>{const p=all.find(x=>x.id===id);return {id,cat:p&&(p.cat||'ust')}});
-  const prev=S.model;S.model={img:M.img,slot:M.slot,items,t:Date.now()};const okSave=save();await wait(1000);b.textContent='Yayınla';b.style.pointerEvents='';if(!okSave){S.model=prev;return}
-  $('doneM').innerHTML=`<div class="swap"><img class="old" src="${LOOKS[M.slot].img}" alt=""><img class="nw" src="${M.img}" alt=""></div><span class="check">${OK}</span><h4>Yayınlandı</h4><p>Kombinler bölümünde "${esc(LOOKS[M.slot].name)}" yerine artık senin fotoğrafın var.</p>`;
-  $('seeSiteM').href=`../?model=1#kombin`;
-  setPane('shModel',3);$('modelTitle').textContent='';renderHome();toast('Model fotoğrafı yayınlandı','Kombinler bölümünde görünüyor')};
+  const prev=S.models;S.models=M.list.filter(m=>m.sel.size).map(m=>({img:m.img,items:[...m.sel].map(([id,pos])=>({id,cat:(prodOf(id)||{}).cat||'ust',pos:pos||null}))}));S.model=null;
+  const okSave=save();await wait(1000);b.textContent='Yayınla';b.style.pointerEvents='';if(!okSave){S.models=prev;return}
+  const n=S.models.length,imgs=S.models.slice(0,5);
+  $('doneM').innerHTML=`<div class="fan">${imgs.map((m,i)=>{const o=i-(imgs.length-1)/2;return `<img src="${m.img}" alt="" style="transform:translateX(calc(-50% + ${o*58}px)) rotate(${o*5}deg);z-index:${10-Math.abs(Math.round(o))};animation-delay:${.15+i*.08}s">`}).join('')}</div><span class="check">${OK}</span><h4>Yayınlandı</h4><p>Kombinler bölümünde ilk ${n} kombin artık senin fotoğrafların.</p>`;
+  setPane('shModel',2);$('modelTitle').textContent='';renderHome();toast('Kombin fotoğrafları yayınlandı',`${n} fotoğraf, Kombinler bölümünde`)};
 $('openModel').onclick=()=>{resetModel();showSheet('shModel')};
 
 /* ---------- hesap ---------- */
 $('avatar').onclick=()=>showSheet('shMenu');
-$('resetDemo').onclick=()=>{S={products:[],model:null};try{localStorage.removeItem(KEY)}catch(e){}renderHome();closeSheet();toast('Demo sıfırlandı','Eklenen ürünler ve fotoğraflar silindi.')};
+$('resetDemo').onclick=()=>{S={products:[],model:null,models:[]};try{localStorage.removeItem(KEY)}catch(e){}renderHome();closeSheet();toast('Demo sıfırlandı','Eklenen ürünler ve fotoğraflar silindi.')};
 $('logout').onclick=()=>{closeSheet();try{sessionStorage.removeItem('ms_panel_in')}catch(e){}app.classList.remove('home-on');$('sHome').classList.remove('on');$('sLogin').classList.remove('out');$('sLogin').classList.add('on');$('pass').value=''};
 try{if(sessionStorage.getItem('ms_panel_in')&&!OTO){$('email').value='elif@butikelif.com';goHome()}}catch(e){}
 
 /* ---------- otomatik gösterim (?oto=1 / urun / model): video kaydı için ---------- */
 window.__oto=[];const log=(type,x)=>window.__oto.push({t:Math.round(performance.now()),type,x});
-async function tap(el){if(typeof el==='string')el=$(el);el.scrollIntoView({block:'nearest',behavior:'smooth'});await wait(250);const r=el.getBoundingClientRect(),a=app.getBoundingClientRect();const t=$('tap');t.style.left=(r.left-a.left+r.width/2)+'px';t.style.top=(r.top-a.top+r.height/2)+'px';t.classList.remove('go');void t.offsetWidth;t.classList.add('go');log('tap',el.id||el.textContent.trim().slice(0,20));await wait(160);el.click();await wait(260)}
+async function tap(el){if(typeof el==='string')el=$(el);const sc=el.closest(".pane,.screen");if(sc){const er=el.getBoundingClientRect(),cr=sc.getBoundingClientRect();sc.scrollTo({top:sc.scrollTop+er.top-cr.top-cr.height/2+er.height/2,behavior:"smooth"})}await wait(320);const r=el.getBoundingClientRect(),a=app.getBoundingClientRect();const t=$('tap');t.style.left=(r.left-a.left+r.width/2)+'px';t.style.top=(r.top-a.top+r.height/2)+'px';t.classList.remove('go');void t.offsetWidth;t.classList.add('go');log('tap',el.id||el.dataset.n||el.dataset.id||el.textContent.trim().slice(0,20));await wait(160);el.click();await wait(260)}
 async function type(el,text,ms=70){el=$(el);el.focus({preventScroll:true});el.classList.add('typing');for(const ch of text){el.value+=ch;el.dispatchEvent(new Event('input'));log('key',ch);await wait(ms+Math.random()*45)}el.classList.remove('typing')}
-async function otoUrun(){await tap('addBtn');await wait(900);await tap('shotA');await wait(3300);await tap('backBtn');await wait(1500);await tap('toInfo');await wait(700);
-  await tap('pName');await type('pName',Q.get('ad')||'Ekru Bouclé Ceket');await wait(300);await tap('pPrice');await type('pPrice',Q.get('fiyat')||'4890',110);await wait(400);
-  const xs=[...$('pSizes').children];await tap(xs[0]);await wait(300);await tap('toPreview');await wait(1800);await tap('flipBtn');await wait(1700);await tap('flipBtn');await wait(900);await tap('publish');await wait(4200)}
-async function otoModel(){closeSheet();await wait(700);await tap('openModel');await wait(900);await tap($('pick').children[Number(Q.get('slot')||0)]);await wait(400);await tap('toMShot');await wait(700);await tap('shotM');await wait(3200);await tap('toWear');await wait(1000);
-  for(const id of ['gp1','s1']){const b=[...$('wear').children].find(x=>x.dataset.id===id);if(b){await tap(b);await wait(350)}}await wait(300);await tap('publishM');await wait(3200)}
-async function oto(){if(Q.get('sifirla')!=='0'){S={products:[],model:null};try{localStorage.removeItem(KEY)}catch(e){}}
+const until=async(fn,max=15000)=>{const t0=performance.now();while(!fn()&&performance.now()-t0<max)await wait(100)};
+async function otoUrun(k){const d=DEMO_P[k];await tap('addBtn');await wait(900);
+  await tap('shotA');await until(()=>D.img);await wait(700);
+  await tap('sideB');await until(()=>D.back);await wait(800);
+  await tap('toInfo');await wait(700);
+  await tap('pName');await type('pName',d.name);await wait(250);
+  await tap('pDesc');await type('pDesc',d.desc,38);await wait(250);
+  await tap('pPrice');await type('pPrice',d.price,110);await wait(300);
+  await tap($('pCat').children[0]);await wait(250);
+  for(const z of d.sizes){const b=[...$('pSizes').children].find(x=>x.textContent===z);if(b){await tap(b);await wait(250)}}
+  const sw=[...$('pSws').children].find(x=>x.dataset.n===d.color);if(sw){await tap(sw);await wait(300)}
+  await tap('toPreview');await wait(1600);await tap('flipBtn');await wait(1600);await tap('flipBtn');await wait(800);await tap('publish');await wait(3600);
+  await tap([...$('shAdd').querySelectorAll('[data-close]')].pop());await wait(900)}
+async function otoModel(){await tap('openModel');await wait(900);await tap('mAdd');await until(()=>!M.busy&&M.list.length,30000);await wait(800);await tap('toWear');await wait(1800);await tap('publishM');await wait(3400)}
+async function oto(){if(Q.get('sifirla')!=='0'){S={products:[],model:null,models:[]};try{localStorage.removeItem(KEY)}catch(e){}}
   await wait(900);await tap('email');await type('email',Q.get('eposta')||'elif@butikelif.com');await wait(250);await tap('pass');await type('pass','elif2026',95);await wait(350);await tap('loginBtn');await wait(2200);
-  if(OTO!=='model')await otoUrun();
+  if(OTO!=='model'){await otoUrun(0);if(Q.get('urun')!=='1')await otoUrun(1)}
   if(OTO!=='urun')await otoModel();
-  log('end');if(Q.get('git')==='site'){const p=S.products[S.products.length-1];location.href=`../?yeni=${p?encodeURIComponent(p.id):''}${S.model?'&model=1':''}#aski-rayi`}}
+  log('end');if(Q.get('git')==='site'){const p=S.products[S.products.length-1];location.href=`../?yeni=${p?encodeURIComponent(p.id):''}${S.models&&S.models.length?'&model=1':''}#aski-rayi`}}
 if(OTO)addEventListener('load',oto);
 })();
+
 </script>
 </body>
 </html>
