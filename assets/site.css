@@ -1,6 +1,6 @@
 :root{
   --pink:#C8F135; --black:#000; --carbon:#29292a; --ash:#333; --white:#fff;
-  --sunset:linear-gradient(to right,#ffc400,#ff33e0);
+  --sunset:linear-gradient(to right,#C8F135,#1fd67a);
   --cyan:linear-gradient(to right,#33beff,#33ffb8);
   --t2:rgba(255,255,255,.74); --t3:rgba(255,255,255,.56);
   --line:var(--ash); --paper:var(--white); --night:var(--black); --ink:var(--black); --lime:var(--white);
