@@ -124,7 +124,7 @@ button,input{font-family:var(--mono);font-feature-settings:"zero"}
 /* strip */
 .strip{padding:0}
 .strip-lbl{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:var(--t2)}
-.strip-row{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 60px;max-width:900px;margin:30px auto 0}
+.strip-row{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 60px;max-width:720px;margin:30px auto 0}
 .strip-row li{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
 .strip-row svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
